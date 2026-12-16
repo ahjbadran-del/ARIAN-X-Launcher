@@ -127,7 +127,12 @@ class MainActivity : Activity() {
             setPadding(12, 22, 12, 8)
             background = ArianWallpaperDrawable(this@MainActivity, 0)
         }
-        val scroll = ScrollView(this).apply { isFillViewport = true; isSmoothScrollingEnabled = true; overScrollMode = View.OVER_SCROLL_NEVER }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            isSmoothScrollingEnabled = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            background = ArianWallpaperDrawable(this@MainActivity, 0)
+        }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         val header = LinearLayout(this).apply {
@@ -171,18 +176,7 @@ class MainActivity : Activity() {
         clockCard.addView(gregorianDateText); clockCard.addView(batteryText)
         content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 2, 0, 14) })
 
-        val contactShortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        contactShortcuts.addView(actionButton("تماس تلفنی  ☎") {
-            try { startActivity(Intent(Intent.ACTION_DIAL)) } catch (_: Exception) {
-                Toast.makeText(this@MainActivity, "شماره‌گیر در دسترس نیست.", Toast.LENGTH_SHORT).show()
-            }
-        })
-        contactShortcuts.addView(actionButton("پیامک  ✉") {
-            try { startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) } catch (_: Exception) {
-                Toast.makeText(this@MainActivity, "برنامه پیامک در دسترس نیست.", Toast.LENGTH_SHORT).show()
-            }
-        })
-        content.addView(contactShortcuts)
+        // تماس و پیامک فقط در داک پایین باقی می‌مانند؛ ردیف بزرگ وسط صفحه حذف شد.
         val shortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         shortcuts.addView(actionButton("دوربین") { launchAction("android.media.action.IMAGE_CAPTURE") })
         shortcuts.addView(actionButton("تقویم") { openApp("calendar") })
@@ -228,14 +222,14 @@ class MainActivity : Activity() {
         }
         drawer.addView(cats)
         appList = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        appPager = HorizontalScrollView(this).apply {
+        appPager = NestedHorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             isFillViewport = true
             overScrollMode = View.OVER_SCROLL_NEVER
             setOnScrollChangeListener { _, scrollX, _, _, _ -> updatePageIndicator(scrollX) }
         }
         appPager.addView(appList, FrameLayout.LayoutParams(-2, -2))
-        drawer.addView(appPager, LinearLayout.LayoutParams(-1, 448))
+        drawer.addView(appPager, LinearLayout.LayoutParams(-1, 640))
         pageIndicator = TextView(this).apply {
             text = "صفحه ۱"
             textSize = 11f
@@ -262,7 +256,7 @@ class MainActivity : Activity() {
         val appsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 18, 12, 12)
-            background = ArianWallpaperDrawable(this@MainActivity, 1)
+            background = null
         }
         appsBody.addView(TextView(this).apply {
             text = "ARIAN X  /  APPS"; textSize = 21f
@@ -280,6 +274,7 @@ class MainActivity : Activity() {
             isFillViewport = true
             isSmoothScrollingEnabled = true
             overScrollMode = View.OVER_SCROLL_NEVER
+            background = ArianWallpaperDrawable(this@MainActivity, 1)
             addView(appsBody)
         }
         pageStrip.addView(appsScroll, LinearLayout.LayoutParams(pageWidth, -1))
@@ -287,12 +282,13 @@ class MainActivity : Activity() {
         val toolsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 16, 12, 16)
-            background = ArianWallpaperDrawable(this@MainActivity, 2)
+            background = null
         }
         val toolsScroll = ScrollView(this).apply {
             isFillViewport = true
             isSmoothScrollingEnabled = true
             overScrollMode = View.OVER_SCROLL_NEVER
+            background = ArianWallpaperDrawable(this@MainActivity, 2)
             addView(toolsBody)
         }
         toolsBody.addView(TextView(this).apply {
@@ -362,9 +358,9 @@ class MainActivity : Activity() {
             Triple("V2Box", v2boxIntent, v2boxPackage)
         ).forEach { (label, intent, pkg) ->
             dock.addView(dockButton(label, intent, pkg),
-                LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(4, 0, 4, 0) })
+                LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(4, 0, 4, 0) })
         }
-        root.addView(dock, LinearLayout.LayoutParams(-1, 94).apply { setMargins(0, 5, 0, 4) })
+        root.addView(dock, LinearLayout.LayoutParams(-1, 120).apply { setMargins(0, 5, 0, 4) })
 
         val mainPageLabel = TextView(this).apply {
             text = "خانه  •  صفحه ۱ از ۳"; textSize = 11f
@@ -507,10 +503,10 @@ class MainActivity : Activity() {
     private fun renderGrid(container: LinearLayout, items: List<AppEntry>, compact: Boolean) {
         container.removeAllViews()
         if (compact) {
-            items.chunked(4).forEach { pair ->
+            items.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 142, 1f).apply { setMargins(4, 5, 4, 5) }) }
-                repeat(4 - pair.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 142, 1f)) }
+                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 178, 1f).apply { setMargins(5, 6, 5, 6) }) }
+                repeat(2 - pair.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 178, 1f)) }
                 container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             return
@@ -524,11 +520,11 @@ class MainActivity : Activity() {
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { app ->
-                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 138, 1f).apply {
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 178, 1f).apply {
                         setMargins(5, 5, 5, 5)
                     })
                 }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 112, 1f))
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 178, 1f))
                 page.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
@@ -565,7 +561,7 @@ class MainActivity : Activity() {
         top.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(if (compact) 62 else 88, if (compact) 62 else 88))
+        }, LinearLayout.LayoutParams(124, 124))
         top.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
             textSize = 20f; setTextColor(cyan); gravity = Gravity.CENTER
@@ -596,7 +592,7 @@ class MainActivity : Activity() {
         items.forEach { app ->
             val lp = GridLayout.LayoutParams().apply {
                 width = 0
-                height = 88
+                height = 116
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 setMargins(3, 3, 3, 3)
             }
@@ -617,7 +613,7 @@ class MainActivity : Activity() {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        tile.addView(icon, LinearLayout.LayoutParams(42, 42))
+        tile.addView(icon, LinearLayout.LayoutParams(84, 84))
         tile.addView(TextView(this).apply {
             text = app.label
             textSize = 12f
@@ -689,7 +685,7 @@ class MainActivity : Activity() {
                 }
             } catch (_: Exception) { null }
             setImageDrawable(drawable ?: getDrawable(android.R.drawable.sym_def_app_icon))
-            setPadding(5, 5, 5, 5)
+            setPadding(2, 2, 2, 2)
             contentDescription = label
         }
         tile.addView(icon, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER).apply {
@@ -770,6 +766,38 @@ class MainActivity : Activity() {
 }
 
 
+
+
+/** Lets the app drawer keep its own horizontal paging without trapping swipes at its edges. */
+private class NestedHorizontalScrollView(context: android.content.Context) : HorizontalScrollView(context) {
+    private var downX = 0f
+    private var downY = 0f
+
+    override fun onInterceptTouchEvent(ev: android.view.MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                downX = ev.x
+                downY = ev.y
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                val dx = ev.x - downX
+                val dy = ev.y - downY
+                if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                    val direction = if (dx > 0) -1 else 1
+                    parent?.requestDisallowInterceptTouchEvent(canScrollHorizontally(direction))
+                } else {
+                    parent?.requestDisallowInterceptTouchEvent(false)
+                }
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+            }
+        }
+        return super.onInterceptTouchEvent(ev)
+    }
+}
+
 /** Cached photographic wallpaper with a lightweight dark glass overlay. */
 private class ArianWallpaperDrawable(context: android.content.Context, private val variant: Int) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
@@ -777,8 +805,17 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
 
     override fun draw(canvas: Canvas) {
         val b = bounds
-        if (b.width() <= 0 || b.height() <= 0) return
-        canvas.drawBitmap(bitmap, null, b, paint)
+        if (b.width() <= 0 || b.height() <= 0 || bitmap.width <= 0 || bitmap.height <= 0) return
+        // Preserve the wallpaper aspect ratio and crop to fill instead of stretching it.
+        val scale = maxOf(b.width().toFloat() / bitmap.width, b.height().toFloat() / bitmap.height)
+        val drawWidth = bitmap.width * scale
+        val drawHeight = bitmap.height * scale
+        val left = b.left + (b.width() - drawWidth) / 2f
+        val top = b.top + (b.height() - drawHeight) / 2f
+        val save = canvas.save()
+        canvas.clipRect(b)
+        canvas.drawBitmap(bitmap, null, RectF(left, top, left + drawWidth, top + drawHeight), paint)
+        canvas.restoreToCount(save)
         paint.shader = null
         paint.color = when (variant) {
             1 -> 0x65081A2C.toInt()
