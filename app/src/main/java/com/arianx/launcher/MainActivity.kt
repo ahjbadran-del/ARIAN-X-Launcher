@@ -136,7 +136,7 @@ class MainActivity : Activity() {
             setPadding(2, 8, 2, 8)
         }
         header.addView(TextView(this).apply {
-            text = "ARIAN X"; textSize = 22f
+            text = "ARIAN X"; textSize = 27f
             typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply {
@@ -144,14 +144,14 @@ class MainActivity : Activity() {
             typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
         })
         content.addView(header)
-        content.addView(TextView(this).apply { text = "BLUE / SILVER  •  SMART HOME"; textSize = 10f; letterSpacing = 0.16f; setTextColor(cyan); setPadding(3, 0, 3, 10) })
+        content.addView(TextView(this).apply { text = "BLUE / SILVER  •  SMART HOME  /  NEON EDITION"; textSize = 10.5f; letterSpacing = 0.18f; setTextColor(cyan); setPadding(3, 0, 3, 12) })
 
         val clockCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(14, 14, 14, 14); background = premiumCard(); elevation = 12f
+            setPadding(16, 16, 16, 16); background = premiumCard(); elevation = 18f
         }
         clockText = TextView(this).apply {
-            text = "--:--"; textSize = 42f; typeface = Typeface.DEFAULT_BOLD
+            text = "--:--"; textSize = 48f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(silver); gravity = Gravity.CENTER
         }
         persianDateText = TextView(this).apply {
@@ -169,7 +169,7 @@ class MainActivity : Activity() {
         }
         clockCard.addView(clockText); clockCard.addView(persianDateText)
         clockCard.addView(gregorianDateText); clockCard.addView(batteryText)
-        content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 2, 0, 12) })
+        content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 2, 0, 14) })
 
         val contactShortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         contactShortcuts.addView(actionButton("تماس تلفنی  ☎") {
@@ -451,18 +451,18 @@ class MainActivity : Activity() {
     }
 
     private fun sectionTitle(value: String) = TextView(this).apply {
-        text = value; textSize = 17f; setTextColor(silver)
-        typeface = Typeface.DEFAULT_BOLD; setPadding(4, 16, 4, 8)
-        background = sectionAccent()
+        text = "✦  $value"; textSize = 18f; setTextColor(silver)
+        typeface = Typeface.DEFAULT_BOLD; setPadding(10, 16, 10, 10)
+        background = sectionAccent(); elevation = 5f
     }
 
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
-        text = label; textSize = 11.5f; setTextColor(silver); isAllCaps = false
+        text = label; textSize = 12.5f; setTextColor(silver); isAllCaps = false
         typeface = Typeface.DEFAULT_BOLD
-        background = raisedSurface(14); setPadding(4, 0, 4, 0)
-        elevation = 7f
+        background = raisedSurface(16); setPadding(5, 0, 5, 0)
+        elevation = 10f
         stateListAnimator = null
-        layoutParams = LinearLayout.LayoutParams(0, 46, 1f).apply { setMargins(3, 4, 3, 5) }
+        layoutParams = LinearLayout.LayoutParams(0, 52, 1f).apply { setMargins(3, 5, 3, 6) }
         setOnClickListener { action() }
     }
 
@@ -497,10 +497,10 @@ class MainActivity : Activity() {
     private fun renderGrid(container: LinearLayout, items: List<AppEntry>, compact: Boolean) {
         container.removeAllViews()
         if (compact) {
-            items.chunked(2).forEach { pair ->
+            items.chunked(4).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 128, 1f).apply { setMargins(5, 5, 5, 5) }) }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 108, 1f))
+                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 142, 1f).apply { setMargins(4, 5, 4, 5) }) }
+                repeat(4 - pair.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 142, 1f)) }
                 container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             return
@@ -541,9 +541,9 @@ class MainActivity : Activity() {
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(8, 8, 8, 8)
+            setPadding(5, 7, 5, 7)
             background = appTileBackground()
-            elevation = 9f
+            elevation = 13f
             clipToOutline = true
             isClickable = true
             isFocusable = true
@@ -555,7 +555,7 @@ class MainActivity : Activity() {
         top.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(if (compact) 68 else 88, if (compact) 68 else 88))
+        }, LinearLayout.LayoutParams(if (compact) 62 else 88, if (compact) 62 else 88))
         top.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
             textSize = 20f; setTextColor(cyan); gravity = Gravity.CENTER
@@ -564,7 +564,7 @@ class MainActivity : Activity() {
         })
         tile.addView(top, LinearLayout.LayoutParams(-1, 0, 1f))
         tile.addView(TextView(this).apply {
-            text = app.label; textSize = if (compact) 12f else 13f
+            text = app.label; textSize = if (compact) 11.5f else 13.5f
             setTextColor(silver); gravity = Gravity.CENTER; maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(2, 2, 2, 0)
@@ -714,12 +714,12 @@ class MainActivity : Activity() {
 
     private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
         intArrayOf(Color.rgb(139, 179, 209), Color.rgb(45, 92, 135), Color.rgb(5, 20, 42))).apply {
-        cornerRadius = 27f; setStroke(2, Color.rgb(117, 224, 255)); setDither(true)
+        cornerRadius = 30f; setStroke(3, Color.rgb(117, 224, 255)); setDither(true)
     }
 
     private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
         intArrayOf(Color.rgb(122, 161, 194), Color.rgb(38, 82, 124), Color.rgb(4, 17, 36))).apply {
-        cornerRadius = 23f; setStroke(2, Color.rgb(116, 218, 255)); setDither(true)
+        cornerRadius = 25f; setStroke(2, Color.rgb(91, 211, 255)); setDither(true)
     }
 
     private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
@@ -771,14 +771,14 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
         canvas.drawBitmap(bitmap, null, b, paint)
         paint.shader = null
         paint.color = when (variant) {
-            1 -> 0xA8081A2C.toInt()
-            2 -> 0xAA061426.toInt()
-            else -> 0x9B061426.toInt()
+            1 -> 0x65081A2C.toInt()
+            2 -> 0x70061426.toInt()
+            else -> 0x52061426.toInt()
         }
         canvas.drawRect(b, paint)
         paint.shader = android.graphics.LinearGradient(
             0f, 0f, 0f, b.height().toFloat(),
-            intArrayOf(0x3313BFFF.toInt(), 0x110B2440, 0x99030B18.toInt()),
+            intArrayOf(0x2213BFFF.toInt(), 0x080B2440, 0x55030B18.toInt()),
             null, Shader.TileMode.CLAMP
         )
         canvas.drawRect(b, paint)
