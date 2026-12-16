@@ -323,6 +323,38 @@ class MainActivity : Activity() {
         pageStrip.addView(toolsScroll, LinearLayout.LayoutParams(pageWidth, -1))
         mainPager.addView(pageStrip, FrameLayout.LayoutParams(-2, -1))
         root.addView(mainPager, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // Dock ثابت در پایین؛ به عنوان فرزند root در تمام صفحات باقی می‌ماند.
+        val dock = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(5, 6, 5, 6)
+            background = premiumDock()
+            elevation = 18f
+        }
+        val dialIntent = Intent(Intent.ACTION_DIAL)
+        val smsIntent = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))
+        val chromeIntent = packageManager.getLaunchIntentForPackage("com.android.chrome")
+            ?: Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com"))
+        val cameraIntent = Intent("android.media.action.IMAGE_CAPTURE")
+        val v2boxPackage = apps.firstOrNull {
+            it.packageName.contains("v2ray", true) ||
+            it.packageName.contains("v2box", true) ||
+            it.label.contains("V2Box", true)
+        }?.packageName
+        val v2boxIntent = v2boxPackage?.let { packageManager.getLaunchIntentForPackage(it) }
+        listOf(
+            Triple("تماس", dialIntent, null),
+            Triple("پیامک", smsIntent, null),
+            Triple("Chrome", chromeIntent, "com.android.chrome"),
+            Triple("دوربین", cameraIntent, null),
+            Triple("V2Box", v2boxIntent, v2boxPackage)
+        ).forEach { (label, intent, pkg) ->
+            dock.addView(dockButton(label, intent, pkg),
+                LinearLayout.LayoutParams(0, 66, 1f).apply { setMargins(3, 0, 3, 0) })
+        }
+        root.addView(dock, LinearLayout.LayoutParams(-1, 78).apply { setMargins(0, 4, 0, 3) })
+
         val mainPageLabel = TextView(this).apply {
             text = "خانه  •  صفحه ۱ از ۳"; textSize = 11f
             gravity = Gravity.CENTER; setTextColor(cyan); setPadding(0, 6, 0, 4)
@@ -615,6 +647,47 @@ class MainActivity : Activity() {
     private fun toggleFavorite(packageName: String) {
         if (!favorites.add(packageName)) favorites.remove(packageName)
         getSharedPreferences("arian_x", MODE_PRIVATE).edit().putStringSet("favorites", favorites.toSet()).apply()
+    }
+
+    private fun dockButton(label: String, intent: Intent?, packageName: String? = null): View {
+        val tile = FrameLayout(this).apply {
+            background = raisedSurface(17)
+            elevation = 10f
+            contentDescription = label
+            isClickable = true
+            isFocusable = true
+        }
+        val icon = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            val drawable = try {
+                when {
+                    !packageName.isNullOrBlank() -> packageManager.getApplicationIcon(packageName)
+                    intent != null -> packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.loadIcon(packageManager)
+                    else -> null
+                }
+            } catch (_: Exception) { null }
+            setImageDrawable(drawable ?: getDrawable(android.R.drawable.sym_def_app_icon))
+            setPadding(5, 5, 5, 5)
+            contentDescription = label
+        }
+        tile.addView(icon, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
+        tile.setOnClickListener {
+            if (intent == null) {
+                Toast.makeText(this, "$label نصب نیست یا در دسترس نیست.", Toast.LENGTH_SHORT).show()
+            } else {
+                try { startActivity(intent) }
+                catch (_: Exception) { Toast.makeText(this, "باز کردن $label ممکن نشد.", Toast.LENGTH_SHORT).show() }
+            }
+        }
+        return tile
+    }
+
+    private fun premiumDock() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.rgb(54, 82, 111), Color.rgb(19, 38, 59), Color.rgb(7, 17, 31))
+    ).apply {
+        cornerRadius = 24f
+        setStroke(2, Color.rgb(94, 169, 208))
     }
 
     private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(57, 91, 122), Color.rgb(28, 54, 80), Color.rgb(12, 27, 46))).apply { cornerRadius = 24f; setStroke(2, Color.rgb(91, 172, 210)) }
