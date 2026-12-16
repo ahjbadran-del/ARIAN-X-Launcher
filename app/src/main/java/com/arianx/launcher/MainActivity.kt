@@ -1,6 +1,7 @@
 package com.arianx.launcher
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -74,8 +75,10 @@ class MainActivity : Activity() {
         buildUi()
         RemoteConfigManager.load(this) { config ->
             remoteConfig = config
-            if (::gregorianDateText.isInitialized) gregorianDateText.visibility = if (config.showGregorianDate) View.VISIBLE else View.GONE
-            if (::batteryText.isInitialized) batteryText.visibility = if (config.showBattery) View.VISIBLE else View.GONE
+            val localPrefs = getSharedPreferences("arian_x", MODE_PRIVATE)
+            if (::gregorianDateText.isInitialized) gregorianDateText.visibility = if (localPrefs.getBoolean("show_gregorian_local", config.showGregorianDate)) View.VISIBLE else View.GONE
+            if (::batteryText.isInitialized) batteryText.visibility = if (localPrefs.getBoolean("show_battery_local", config.showBattery)) View.VISIBLE else View.GONE
+            remoteConfig = remoteConfig.copy(favoriteLimit = localPrefs.getInt("favorite_limit_local", config.favoriteLimit))
             if (::favoritesList.isInitialized) renderApps()
         }
     }
@@ -148,6 +151,10 @@ class MainActivity : Activity() {
         shortcuts.addView(actionButton("V2Box") { openApp("v2box") })
         shortcuts.addView(actionButton("یادداشت") { openApp("keep") })
         content.addView(shortcuts)
+        val utilities = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        utilities.addView(actionButton("مرکز کنترل") { showControlCenter() })
+        utilities.addView(actionButton("تنظیمات لانچر") { showLauncherSettings() })
+        content.addView(utilities)
 
         content.addView(sectionTitle("منتخب‌ها"))
         favoritesList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -169,12 +176,12 @@ class MainActivity : Activity() {
         drawer.addView(searchBox, LinearLayout.LayoutParams(-1, 44).apply { setMargins(0, 6, 0, 8) })
         searchBox.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderApps() }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { visibleAppCount = 24; renderApps() }
             override fun afterTextChanged(s: Editable?) {}
         })
         val cats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("همه", "گیم", "ابزار", "رسانه").forEach { c ->
-            cats.addView(actionButton(c) { selected = c; renderApps() })
+            cats.addView(actionButton(c) { selected = c; visibleAppCount = 24; renderApps() })
         }
         drawer.addView(cats)
         appList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -191,6 +198,45 @@ class MainActivity : Activity() {
         setContentView(root)
         updateDrawerVisibility()
         renderApps()
+    }
+
+    private fun showLauncherSettings() {
+        val options = arrayOf("نمایش تاریخ میلادی", "نمایش درصد باتری", "حداکثر ۸ برنامه منتخب", "حداکثر ۱۲ برنامه منتخب", "حداکثر ۲۴ برنامه منتخب")
+        val checked = booleanArrayOf(
+            gregorianDateText.visibility == View.VISIBLE,
+            batteryText.visibility == View.VISIBLE,
+            remoteConfig.favoriteLimit == 8,
+            remoteConfig.favoriteLimit == 12,
+            remoteConfig.favoriteLimit >= 24
+        )
+        AlertDialog.Builder(this).setTitle("تنظیمات ARIAN X")
+            .setMultiChoiceItems(options, checked) { _, which, isChecked ->
+                when (which) {
+                    0 -> gregorianDateText.visibility = if (isChecked) View.VISIBLE else View.GONE
+                    1 -> batteryText.visibility = if (isChecked) View.VISIBLE else View.GONE
+                    2, 3, 4 -> if (isChecked) remoteConfig = remoteConfig.copy(favoriteLimit = when (which) { 2 -> 8; 3 -> 12; else -> 24 })
+                }
+                getSharedPreferences("arian_x", MODE_PRIVATE).edit()
+                    .putBoolean("show_gregorian_local", gregorianDateText.visibility == View.VISIBLE)
+                    .putBoolean("show_battery_local", batteryText.visibility == View.VISIBLE)
+                    .putInt("favorite_limit_local", remoteConfig.favoriteLimit).apply()
+                renderApps()
+            }.setPositiveButton("بستن", null).show()
+    }
+
+    private fun showControlCenter() {
+        val labels = arrayOf("وای‌فای و شبکه", "بلوتوث", "روشنایی نمایشگر", "صدا", "تنظیمات اصلی گوشی")
+        val actions = arrayOf(
+            android.provider.Settings.ACTION_WIFI_SETTINGS,
+            android.provider.Settings.ACTION_BLUETOOTH_SETTINGS,
+            android.provider.Settings.ACTION_DISPLAY_SETTINGS,
+            android.provider.Settings.ACTION_SOUND_SETTINGS,
+            android.provider.Settings.ACTION_SETTINGS
+        )
+        AlertDialog.Builder(this).setTitle("مرکز کنترل").setItems(labels) { _, which ->
+            try { startActivity(Intent(actions[which])) }
+            catch (_: Exception) { Toast.makeText(this, "این بخش در گوشی در دسترس نیست.", Toast.LENGTH_SHORT).show() }
+        }.setNegativeButton("بستن", null).show()
     }
 
     private fun updateDrawerVisibility() {
