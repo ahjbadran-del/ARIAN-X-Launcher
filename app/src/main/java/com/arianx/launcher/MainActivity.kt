@@ -182,7 +182,12 @@ class MainActivity : Activity() {
         drawer.addView(searchBox, LinearLayout.LayoutParams(-1, 44).apply { setMargins(0, 6, 0, 8) })
         searchBox.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { visibleAppCount = 24; renderApps() }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                visibleAppCount = 24
+                searchRunnable?.let(searchHandler::removeCallbacks)
+                searchRunnable = Runnable { renderApps() }
+                searchHandler.postDelayed(searchRunnable!!, 220)
+            }
             override fun afterTextChanged(s: Editable?) {}
         })
         val cats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -291,7 +296,7 @@ class MainActivity : Activity() {
             categoryMatch && (term.isEmpty() || a.label.contains(term, true) || a.packageName.contains(term, true))
         }
         val filtered = allFiltered.take(visibleAppCount)
-        renderGrid(appList, filtered, false)
+        renderGrid(appList, filtered)
         moreAppsButton.visibility = if (allFiltered.size > visibleAppCount) View.VISIBLE else View.GONE
         if (filtered.isEmpty()) appList.addView(TextView(this).apply {
             text = "برنامه‌ای پیدا نشد."; setTextColor(Color.LTGRAY); setPadding(8, 12, 8, 12)
