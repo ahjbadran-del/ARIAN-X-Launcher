@@ -113,7 +113,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 22, 12, 8)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(7, 15, 29), Color.rgb(13, 30, 49), Color.rgb(8, 19, 34)))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(4, 10, 22), Color.rgb(12, 31, 54), Color.rgb(3, 10, 23))).apply { setDither(true) }
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; isSmoothScrollingEnabled = true; overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -251,7 +251,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 18, 12, 12)
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(10, 22, 38), Color.rgb(19, 42, 62)))
+                intArrayOf(Color.rgb(5, 15, 31), Color.rgb(18, 45, 70), Color.rgb(4, 12, 26))).apply {
+                setStroke(1, Color.rgb(42, 118, 166)); cornerRadius = 24f
+            }
         }
         appsBody.addView(TextView(this).apply {
             text = "ARIAN X  /  APPS"; textSize = 21f
@@ -277,7 +279,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 16, 12, 16)
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(20, 39, 62), Color.rgb(8, 17, 32))).apply { cornerRadius = 24f }
+                intArrayOf(Color.rgb(5, 17, 35), Color.rgb(16, 43, 69), Color.rgb(3, 10, 23))).apply {
+                cornerRadius = 26f; setStroke(1, Color.rgb(45, 128, 178))
+            }
         }
         val toolsScroll = ScrollView(this).apply {
             isFillViewport = true
@@ -688,23 +692,29 @@ class MainActivity : Activity() {
 
     private fun premiumDock() = GradientDrawable(
         GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(88, 119, 148), Color.rgb(27, 49, 73), Color.rgb(5, 13, 26))
+        intArrayOf(Color.rgb(113, 150, 182), Color.rgb(31, 62, 94), Color.rgb(4, 13, 27))
     ).apply {
-        cornerRadius = 28f
-        setStroke(2, Color.rgb(111, 195, 235))
+        cornerRadius = 30f
+        setStroke(2, Color.rgb(117, 220, 255))
     }
 
     private fun dockTileSurface() = GradientDrawable(
         GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(65, 91, 119), Color.rgb(16, 31, 51), Color.rgb(3, 9, 19))
+        intArrayOf(Color.rgb(98, 137, 170), Color.rgb(24, 52, 80), Color.rgb(3, 10, 22))
     ).apply {
-        cornerRadius = 22f
-        setStroke(2, Color.rgb(94, 147, 185))
+        cornerRadius = 24f
+        setStroke(2, Color.rgb(105, 199, 245))
     }
 
-    private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(57, 91, 122), Color.rgb(28, 54, 80), Color.rgb(12, 27, 46))).apply { cornerRadius = 24f; setStroke(2, Color.rgb(91, 172, 210)) }
+    private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.rgb(106, 145, 178), Color.rgb(37, 76, 111), Color.rgb(7, 23, 43))).apply {
+        cornerRadius = 27f; setStroke(2, Color.rgb(105, 207, 255)); setDither(true)
+    }
 
-    private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(62, 94, 124), Color.rgb(31, 58, 84), Color.rgb(13, 29, 48))).apply { cornerRadius = 20f; setStroke(2, Color.rgb(92, 155, 190)); setDither(true) }
+    private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.rgb(95, 132, 166), Color.rgb(35, 72, 108), Color.rgb(6, 20, 39))).apply {
+        cornerRadius = 23f; setStroke(2, Color.rgb(99, 202, 250)); setDither(true)
+    }
 
     private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
 
@@ -715,8 +725,8 @@ class MainActivity : Activity() {
             cornerRadius = radius.toFloat(); setStroke(2, cyan)
         }
         val normal = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.rgb(55, 87, 116), Color.rgb(28, 51, 75), Color.rgb(13, 28, 46))).apply {
-            cornerRadius = radius.toFloat(); setStroke(1, Color.rgb(85, 139, 173))
+            intArrayOf(Color.rgb(94, 132, 166), Color.rgb(29, 61, 91), Color.rgb(5, 17, 33))).apply {
+            cornerRadius = radius.toFloat(); setStroke(2, Color.rgb(94, 190, 235))
         }
         states.addState(intArrayOf(android.R.attr.state_pressed), pressed)
         states.addState(intArrayOf(), normal)
