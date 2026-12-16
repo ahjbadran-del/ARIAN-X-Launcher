@@ -125,7 +125,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 22, 12, 8)
-            background = ArianWallpaperDrawable(this, 0)
+            background = ArianWallpaperDrawable(this@MainActivity, 0)
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; isSmoothScrollingEnabled = true; overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -262,7 +262,7 @@ class MainActivity : Activity() {
         val appsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 18, 12, 12)
-            background = ArianWallpaperDrawable(this, 1)
+            background = ArianWallpaperDrawable(this@MainActivity, 1)
         }
         appsBody.addView(TextView(this).apply {
             text = "ARIAN X  /  APPS"; textSize = 21f
@@ -287,7 +287,7 @@ class MainActivity : Activity() {
         val toolsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 16, 12, 16)
-            background = ArianWallpaperDrawable(this, 2)
+            background = ArianWallpaperDrawable(this@MainActivity, 2)
         }
         val toolsScroll = ScrollView(this).apply {
             isFillViewport = true
