@@ -778,7 +778,7 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
         canvas.drawRect(b, paint)
         paint.shader = android.graphics.LinearGradient(
             0f, 0f, 0f, b.height().toFloat(),
-            intArrayOf(0x3313BFFF, 0x110B2440, 0x99030B18),
+            intArrayOf(0x3313BFFF.toInt(), 0x110B2440, 0x99030B18.toInt()),
             null, Shader.TileMode.CLAMP
         )
         canvas.drawRect(b, paint)
