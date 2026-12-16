@@ -96,6 +96,12 @@ class MainActivity : Activity() {
         clockHandler.removeCallbacks(clockTick)
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        searchRunnable?.let(searchHandler::removeCallbacks)
+        appLoader.shutdownNow()
+    }
+
     private fun buildUi() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -311,8 +317,7 @@ class MainActivity : Activity() {
             isFocusable = true
         }
         val icon = ImageView(this).apply {
-            try { setImageDrawable(packageManager.getApplicationIcon(app.packageName)) }
-            catch (_: Exception) { setImageResource(android.R.drawable.sym_def_app_icon) }
+            setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         tile.addView(icon, LinearLayout.LayoutParams(36, 36))
@@ -335,6 +340,80 @@ class MainActivity : Activity() {
             true
         }
         return tile
+    }
+
+    private fun renderGrid(container: GridLayout, items: List<AppEntry>) {
+        container.removeAllViews()
+        items.forEach { app ->
+            val lp = GridLayout.LayoutParams().apply {
+                width = 0
+                height = 76
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(3, 3, 3, 3)
+            }
+            container.addView(appGridTile(app), lp)
+        }
+    }
+
+    private fun appGridTile(app: AppEntry): View {
+        val tile = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(9, 6, 8, 6)
+            background = rounded(panel, 13)
+            isClickable = true
+            isFocusable = true
+        }
+        val icon = ImageView(this).apply {
+            setImageDrawable(cachedIcon(app.packageName))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        tile.addView(icon, LinearLayout.LayoutParams(30, 30))
+        tile.addView(TextView(this).apply {
+            text = app.label
+            textSize = 11f
+            setTextColor(silver)
+            gravity = Gravity.CENTER_VERTICAL
+            maxLines = 2
+            setPadding(7, 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, -1, 1f))
+        tile.addView(TextView(this).apply {
+            text = if (favorites.contains(app.packageName)) "★" else "☆"
+            textSize = 17f
+            setTextColor(cyan)
+            gravity = Gravity.CENTER
+            setOnClickListener { toggleFavorite(app.packageName); renderApps() }
+        }, LinearLayout.LayoutParams(24, -1))
+        tile.setOnClickListener {
+            packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+        }
+        tile.setOnLongClickListener {
+            toggleFavorite(app.packageName)
+            renderApps()
+            true
+        }
+        return tile
+    }
+
+    private fun cachedIcon(packageName: String): android.graphics.drawable.Drawable {
+        return iconCache.getOrPut(packageName) {
+            try { packageManager.getApplicationIcon(packageName) }
+            catch (_: Exception) { getDrawable(android.R.drawable.sym_def_app_icon)!! }
+        }
+    }
+
+    private fun loadAppsInBackground() {
+        appLoader.execute {
+            val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val loaded = packageManager.queryIntentActivities(query, PackageManager.MATCH_ALL)
+                .map { AppEntry(it.loadLabel(packageManager).toString(), it.activityInfo.packageName) }
+                .distinctBy { it.packageName }
+                .sortedBy { it.label.lowercase() }
+            runOnUiThread {
+                apps = loaded
+                renderApps()
+            }
+        }
     }
 
     private fun toggleFavorite(packageName: String) {
