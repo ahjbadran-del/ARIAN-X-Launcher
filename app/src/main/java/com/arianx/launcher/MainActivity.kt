@@ -41,7 +41,7 @@ class MainActivity : Activity() {
     private lateinit var drawerToggle: Button
     private var remoteConfig = ArianRemoteConfig()
     private var selected = "همه"
-    private var drawerOpen = false
+    private var drawerOpen = true
     private var visibleAppCount = 24
     private lateinit var moreAppsButton: Button
     private val favorites = linkedSetOf<String>()
@@ -189,7 +189,7 @@ class MainActivity : Activity() {
             drawerOpen = !drawerOpen
             updateDrawerVisibility()
         }
-        content.addView(drawerToggle, LinearLayout.LayoutParams(-1, 44).apply { setMargins(0, 10, 0, 4) })
+        // دکمه فهرست در صفحه مستقل برنامه‌ها نمایش داده می‌شود.
 
         drawer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         searchBox = EditText(this).apply {
@@ -233,7 +233,6 @@ class MainActivity : Activity() {
         drawer.addView(pageIndicator)
         moreAppsButton = actionButton("نمایش برنامه‌های بیشتر") { visibleAppCount += 24; renderApps() }
         drawer.addView(moreAppsButton, LinearLayout.LayoutParams(-1, 42))
-        content.addView(drawer)
         scroll.addView(content)
 
         // Main horizontal pages: the original launcher and a visually distinct tools dashboard.
@@ -246,6 +245,32 @@ class MainActivity : Activity() {
         val pageStrip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val pageWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 24
         pageStrip.addView(scroll, LinearLayout.LayoutParams(pageWidth, -1))
+
+        val appsBody = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(12, 18, 12, 12)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(10, 22, 38), Color.rgb(19, 42, 62)))
+        }
+        appsBody.addView(TextView(this).apply {
+            text = "ARIAN X  /  APPS"; textSize = 21f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(cyan)
+            setPadding(4, 12, 4, 10)
+        })
+        appsBody.addView(TextView(this).apply {
+            text = "برنامه‌های من"; textSize = 23f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
+            gravity = Gravity.RIGHT; setPadding(4, 4, 4, 12)
+        })
+        appsBody.addView(drawerToggle, LinearLayout.LayoutParams(-1, 44).apply { setMargins(0, 2, 0, 6) })
+        appsBody.addView(drawer, LinearLayout.LayoutParams(-1, -2))
+        val appsScroll = ScrollView(this).apply {
+            isFillViewport = true
+            isSmoothScrollingEnabled = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(appsBody)
+        }
+        pageStrip.addView(appsScroll, LinearLayout.LayoutParams(pageWidth, -1))
 
         val toolsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -298,11 +323,16 @@ class MainActivity : Activity() {
         mainPager.addView(pageStrip, FrameLayout.LayoutParams(-2, -1))
         root.addView(mainPager, LinearLayout.LayoutParams(-1, 0, 1f))
         val mainPageLabel = TextView(this).apply {
-            text = "خانه  •  صفحه ۱ از ۲"; textSize = 11f
+            text = "خانه  •  صفحه ۱ از ۳"; textSize = 11f
             gravity = Gravity.CENTER; setTextColor(cyan); setPadding(0, 6, 0, 4)
         }
         mainPager.setOnScrollChangeListener { _, x, _, _, _ ->
-            mainPageLabel.text = if (x < pageWidth / 2) "خانه  •  صفحه ۱ از ۲" else "ابزارها  •  صفحه ۲ از ۲"
+            val page = (x / mainPager.width.coerceAtLeast(1)).coerceIn(0, 2)
+            mainPageLabel.text = when (page) {
+                0 -> "خانه  •  صفحه ۱ از ۳"
+                1 -> "برنامه‌ها  •  صفحه ۲ از ۳"
+                else -> "ابزارها  •  صفحه ۳ از ۳"
+            }
         }
         root.addView(mainPageLabel)
         root.addView(TextView(this).apply {
@@ -310,6 +340,15 @@ class MainActivity : Activity() {
             setTextColor(Color.GRAY); textSize = 9f; setPadding(0, 4, 0, 0)
         })
         setContentView(root)
+        mainPager.post {
+            val actualWidth = mainPager.width
+            for (i in 0 until pageStrip.childCount) {
+                val child = pageStrip.getChildAt(i)
+                child.layoutParams = child.layoutParams.apply { width = actualWidth }
+            }
+            pageStrip.requestLayout()
+            mainPager.scrollTo(0, 0)
+        }
         updateDrawerVisibility()
         renderApps()
     }
