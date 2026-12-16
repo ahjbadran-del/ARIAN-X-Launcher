@@ -6,6 +6,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -87,6 +90,7 @@ class MainActivity : Activity() {
         apps = packageManager.queryIntentActivities(query, PackageManager.MATCH_ALL)
             .map { AppEntry(it.loadLabel(packageManager).toString(), it.activityInfo.packageName) }
             .distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
+        ArianWallpaperDrawable.preload(this)
         buildUi()
         RemoteConfigManager.load(this) { config ->
             remoteConfig = config
@@ -121,7 +125,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 22, 12, 8)
-            background = ArianTextureDrawable(0)
+            background = ArianWallpaperDrawable(this, 0)
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; isSmoothScrollingEnabled = true; overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -258,7 +262,7 @@ class MainActivity : Activity() {
         val appsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 18, 12, 12)
-            background = ArianTextureDrawable(1)
+            background = ArianWallpaperDrawable(this, 1)
         }
         appsBody.addView(TextView(this).apply {
             text = "ARIAN X  /  APPS"; textSize = 21f
@@ -283,7 +287,7 @@ class MainActivity : Activity() {
         val toolsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 16, 12, 16)
-            background = ArianTextureDrawable(2)
+            background = ArianWallpaperDrawable(this, 2)
         }
         val toolsScroll = ScrollView(this).apply {
             isFillViewport = true
@@ -510,7 +514,7 @@ class MainActivity : Activity() {
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { app ->
-                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 132, 1f).apply {
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 138, 1f).apply {
                         setMargins(5, 5, 5, 5)
                     })
                 }
@@ -551,7 +555,7 @@ class MainActivity : Activity() {
         top.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(if (compact) 58 else 76, if (compact) 58 else 76))
+        }, LinearLayout.LayoutParams(if (compact) 68 else 88, if (compact) 68 else 88))
         top.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
             textSize = 20f; setTextColor(cyan); gravity = Gravity.CENTER
@@ -560,7 +564,7 @@ class MainActivity : Activity() {
         })
         tile.addView(top, LinearLayout.LayoutParams(-1, 0, 1f))
         tile.addView(TextView(this).apply {
-            text = app.label; textSize = if (compact) 11f else 12f
+            text = app.label; textSize = if (compact) 12f else 13f
             setTextColor(silver); gravity = Gravity.CENTER; maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(2, 2, 2, 0)
@@ -582,7 +586,7 @@ class MainActivity : Activity() {
         items.forEach { app ->
             val lp = GridLayout.LayoutParams().apply {
                 width = 0
-                height = 76
+                height = 88
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 setMargins(3, 3, 3, 3)
             }
@@ -603,10 +607,10 @@ class MainActivity : Activity() {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        tile.addView(icon, LinearLayout.LayoutParams(30, 30))
+        tile.addView(icon, LinearLayout.LayoutParams(42, 42))
         tile.addView(TextView(this).apply {
             text = app.label
-            textSize = 11f
+            textSize = 12f
             setTextColor(silver)
             gravity = Gravity.CENTER_VERTICAL
             maxLines = 2
@@ -756,96 +760,50 @@ class MainActivity : Activity() {
 }
 
 
-/** Procedural cyber-metal texture: deep gradient, hex mesh, neon bloom and scanning streaks. */
-private class ArianTextureDrawable(private val variant: Int) : Drawable() {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-    private val density get() = 1f
+/** Cached photographic wallpaper with a lightweight dark glass overlay. */
+private class ArianWallpaperDrawable(context: android.content.Context, private val variant: Int) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
+    private val bitmap: Bitmap = cachedWallpaper ?: preload(context)
+
     override fun draw(canvas: Canvas) {
         val b = bounds
-        val w = b.width().toFloat()
-        val h = b.height().toFloat()
-        if (w <= 0f || h <= 0f) return
-        val colors = when (variant) {
-            1 -> intArrayOf(Color.rgb(3, 11, 25), Color.rgb(13, 39, 65), Color.rgb(3, 12, 27))
-            2 -> intArrayOf(Color.rgb(2, 9, 22), Color.rgb(10, 34, 60), Color.rgb(2, 9, 22))
-            else -> intArrayOf(Color.rgb(2, 8, 20), Color.rgb(11, 30, 52), Color.rgb(2, 8, 20))
+        if (b.width() <= 0 || b.height() <= 0) return
+        canvas.drawBitmap(bitmap, null, b, paint)
+        paint.shader = null
+        paint.color = when (variant) {
+            1 -> 0xA8081A2C.toInt()
+            2 -> 0xAA061426.toInt()
+            else -> 0x9B061426.toInt()
         }
-        paint.shader = android.graphics.LinearGradient(0f, 0f, w, h, colors, null, Shader.TileMode.CLAMP)
+        canvas.drawRect(b, paint)
+        paint.shader = android.graphics.LinearGradient(
+            0f, 0f, 0f, b.height().toFloat(),
+            intArrayOf(0x3313BFFF, 0x110B2440, 0x99030B18),
+            null, Shader.TileMode.CLAMP
+        )
         canvas.drawRect(b, paint)
         paint.shader = null
-
-        // Soft blue light pools in opposing corners.
-        val glowRadius = maxOf(w, h) * 0.62f
-        val glowCenters = if (variant == 2) listOf(0.82f to 0.18f, 0.12f to 0.78f) else listOf(0.12f to 0.16f, 0.88f to 0.82f)
-        glowCenters.forEachIndexed { index, p ->
-            paint.shader = RadialGradient(w * p.first, h * p.second, glowRadius,
-                intArrayOf(if (index == 0) 0x4430BFFF else 0x33207EFF, 0x0020A0FF),
-                null, Shader.TileMode.CLAMP)
-            canvas.drawRect(b, paint)
-        }
-        paint.shader = null
-
-        // Fine diagonal brushed-metal grain.
-        paint.color = 0x183D9CCB
-        paint.strokeWidth = 0.7f
-        var x = -h
-        while (x < w + h) {
-            canvas.drawLine(x, 0f, x + h * 0.58f, h, paint)
-            x += 17f
-        }
-
-        // Repeating hexagonal microtexture, brighter near the edges.
-        val radius = 13f
-        val stepX = radius * 1.72f
-        val stepY = radius * 1.5f
-        var row = 0
-        var y = 8f
-        while (y < h) {
-            var hx = if (row % 2 == 0) 8f else 8f + stepX / 2f
-            while (hx < w) {
-                val edgeFactor = minOf(hx / w, 1f - hx / w, y / h, 1f - y / h)
-                paint.color = if (edgeFactor < 0.13f) 0x2858BCEB else 0x123C8CB8
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 0.8f
-                val path = Path()
-                for (i in 0..5) {
-                    val angle = Math.PI / 3.0 * i - Math.PI / 6.0
-                    val px = hx + (radius * 0.62f * kotlin.math.cos(angle)).toFloat()
-                    val py = y + (radius * 0.62f * kotlin.math.sin(angle)).toFloat()
-                    if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
-                }
-                path.close()
-                canvas.drawPath(path, paint)
-                hx += stepX
-            }
-            row++
-            y += stepY
-        }
-        paint.style = Paint.Style.FILL
-
-        // Neon scanning rails and tiny light particles.
-        paint.shader = android.graphics.LinearGradient(0f, h * 0.22f, w, h * 0.22f,
-            intArrayOf(0x0038CFFF.toInt(), 0x8838CFFF.toInt(), 0x0038CFFF.toInt()), null, Shader.TileMode.CLAMP)
-        paint.strokeWidth = 1.4f
-        canvas.drawLine(0f, h * 0.22f, w, h * 0.22f, paint)
-        canvas.drawLine(0f, h * 0.78f, w, h * 0.78f, paint)
-        paint.shader = null
-        val seed = (variant + 1) * 17
-        for (i in 0 until 26) {
-            val px = ((i * 73 + seed * 19) % 997) / 997f * w
-            val py = ((i * 137 + seed * 31) % 991) / 991f * h
-            paint.color = if (i % 4 == 0) 0xAA70DFFF.toInt() else 0x4775CFFF
-            canvas.drawCircle(px, py, if (i % 4 == 0) 1.8f else 1.0f, paint)
-        }
-        // Inner metallic edge.
-        paint.color = 0x285BC7F2
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1f
-        canvas.drawRect(1f, 1f, w - 1f, h - 1f, paint)
-        paint.style = Paint.Style.FILL
+        paint.color = 0xFFFFFFFF.toInt()
     }
+
     override fun setAlpha(alpha: Int) { paint.alpha = alpha }
     override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) { paint.colorFilter = colorFilter }
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.OPAQUE
+
+    companion object {
+        @Volatile private var cachedWallpaper: Bitmap? = null
+        fun preload(context: android.content.Context): Bitmap {
+            cachedWallpaper?.let { return it }
+            synchronized(this) {
+                cachedWallpaper?.let { return it }
+                val encoded = context.assets.open("arian_wallpaper.jpg.b64").bufferedReader().use { it.readText() }
+                val bytes = Base64.decode(encoded, Base64.DEFAULT)
+                val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    ?: throw IllegalStateException("ARIAN X wallpaper could not be decoded")
+                cachedWallpaper = decoded
+                return decoded
+            }
+        }
+    }
 }
