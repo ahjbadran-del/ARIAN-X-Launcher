@@ -793,17 +793,81 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
 
     companion object {
         @Volatile private var cachedWallpaper: Bitmap? = null
+
         fun preload(context: android.content.Context): Bitmap {
             cachedWallpaper?.let { return it }
             synchronized(this) {
                 cachedWallpaper?.let { return it }
-                val encoded = context.assets.open("arian_wallpaper.jpg.b64").bufferedReader().use { it.readText() }
-                val bytes = Base64.decode(encoded, Base64.DEFAULT)
-                val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                    ?: throw IllegalStateException("ARIAN X wallpaper could not be decoded")
-                cachedWallpaper = decoded
-                return decoded
+                // Never let an optional wallpaper asset prevent the launcher from opening.
+                val safeBitmap = runCatching {
+                    context.assets.open("arian_wallpaper.jpg.b64").bufferedReader().use { it.readText().trim() }
+                        .let { encoded ->
+                            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        }
+                }.getOrNull()
+                val bitmap = safeBitmap ?: createFallbackWallpaper()
+                cachedWallpaper = bitmap
+                return bitmap
             }
+        }
+
+        private fun createFallbackWallpaper(): Bitmap {
+            val width = 512
+            val height = 1024
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            p.shader = android.graphics.LinearGradient(
+                0f, 0f, width.toFloat(), height.toFloat(),
+                intArrayOf(0xFF142C43.toInt(), 0xFF0A1B30.toInt(), 0xFF050C19.toInt()),
+                null, Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
+            p.shader = null
+
+            // Soft moon glow and sparse stars add depth without heavy image decoding.
+            p.shader = RadialGradient(365f, 190f, 150f,
+                intArrayOf(0x443DD4FF, 0x113DD4FF, 0x003DD4FF.toInt()),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawCircle(365f, 190f, 150f, p)
+            p.shader = null
+            p.color = 0xFFE2F4FF.toInt()
+            canvas.drawCircle(365f, 190f, 34f, p)
+
+            p.color = 0x88BDEBFF.toInt()
+            val stars = arrayOf(
+                48f to 90f, 112f to 165f, 220f to 75f, 300f to 110f,
+                455f to 85f, 65f to 310f, 175f to 260f, 425f to 330f,
+                275f to 390f, 490f to 245f, 130f to 430f
+            )
+            stars.forEachIndexed { index, point ->
+                canvas.drawCircle(point.first, point.second, if (index % 3 == 0) 2.4f else 1.4f, p)
+            }
+
+            val far = Path().apply {
+                moveTo(0f, 600f); lineTo(105f, 390f); lineTo(190f, 520f)
+                lineTo(300f, 345f); lineTo(512f, 610f); lineTo(512f, 1024f)
+                lineTo(0f, 1024f); close()
+            }
+            p.color = 0xFF142A40.toInt()
+            canvas.drawPath(far, p)
+
+            val near = Path().apply {
+                moveTo(0f, 720f); lineTo(115f, 555f); lineTo(225f, 700f)
+                lineTo(365f, 500f); lineTo(512f, 680f); lineTo(512f, 1024f)
+                lineTo(0f, 1024f); close()
+            }
+            p.shader = android.graphics.LinearGradient(0f, 520f, 0f, 1024f,
+                intArrayOf(0xFF0C2035.toInt(), 0xFF06101F.toInt()), null, Shader.TileMode.CLAMP)
+            canvas.drawPath(near, p)
+            p.shader = null
+
+            // Subtle cyan horizon to echo the ARIAN X blue/silver interface.
+            p.color = 0x553CCFFF
+            p.strokeWidth = 2f
+            canvas.drawLine(0f, 740f, width.toFloat(), 740f, p)
+            return bitmap
         }
     }
 }
