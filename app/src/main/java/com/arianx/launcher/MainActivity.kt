@@ -619,7 +619,7 @@ class MainActivity : Activity() {
 
     private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(57, 91, 122), Color.rgb(28, 54, 80), Color.rgb(12, 27, 46))).apply { cornerRadius = 24f; setStroke(2, Color.rgb(91, 172, 210)) }
 
-    private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(62, 94, 124), Color.rgb(31, 58, 84), Color.rgb(13, 29, 48))).apply { cornerRadius = 20f; setStroke(1.5f, Color.rgb(92, 155, 190)); setDither(true) }
+    private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(62, 94, 124), Color.rgb(31, 58, 84), Color.rgb(13, 29, 48))).apply { cornerRadius = 20f; setStroke(2, Color.rgb(92, 155, 190)); setDither(true) }
 
     private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
 
