@@ -24,10 +24,10 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private val bg = Color.rgb(12, 22, 36)
-    private val panel = Color.rgb(23, 39, 58)
-    private val cyan = Color.rgb(104, 204, 241)
-    private val silver = Color.rgb(218, 228, 238)
+    private val bg = Color.rgb(7, 15, 29)
+    private val panel = Color.rgb(18, 35, 54)
+    private val cyan = Color.rgb(93, 211, 249)
+    private val silver = Color.rgb(230, 239, 248)
     private lateinit var appList: LinearLayout
     private lateinit var appPager: HorizontalScrollView
     private lateinit var pageIndicator: TextView
@@ -111,8 +111,8 @@ class MainActivity : Activity() {
     private fun buildUi() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(14, 28, 14, 8)
-            setBackgroundColor(bg)
+            setPadding(12, 22, 12, 8)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(7, 15, 29), Color.rgb(13, 30, 49), Color.rgb(8, 19, 34)))
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; isSmoothScrollingEnabled = true; overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -123,21 +123,22 @@ class MainActivity : Activity() {
             setPadding(2, 8, 2, 8)
         }
         header.addView(TextView(this).apply {
-            text = "ARIAN X"; textSize = 18f
+            text = "ARIAN X"; textSize = 22f
             typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply {
-            text = "آرین"; textSize = 15f
+            text = "آرین"; textSize = 16f
             typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
         })
         content.addView(header)
+        content.addView(TextView(this).apply { text = "BLUE / SILVER  •  SMART HOME"; textSize = 10f; letterSpacing = 0.16f; setTextColor(cyan); setPadding(3, 0, 3, 10) })
 
         val clockCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(10, 8, 10, 8); background = rounded(panel, 16)
+            setPadding(14, 14, 14, 14); background = premiumCard()
         }
         clockText = TextView(this).apply {
-            text = "--:--"; textSize = 34f; typeface = Typeface.DEFAULT_BOLD
+            text = "--:--"; textSize = 42f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(silver); gravity = Gravity.CENTER
         }
         persianDateText = TextView(this).apply {
@@ -155,7 +156,7 @@ class MainActivity : Activity() {
         }
         clockCard.addView(clockText); clockCard.addView(persianDateText)
         clockCard.addView(gregorianDateText); clockCard.addView(batteryText)
-        content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 2, 0, 8) })
+        content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 2, 0, 12) })
 
         val shortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         shortcuts.addView(actionButton("دوربین") { launchAction("android.media.action.IMAGE_CAPTURE") })
@@ -365,8 +366,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(9, 7, 9, 7)
-            background = rounded(Color.rgb(21, 40, 60), 16)
-            elevation = 1.5f
+            background = appTileBackground()
+            elevation = 2f
             isClickable = true
             isFocusable = true
         }
@@ -483,6 +484,8 @@ class MainActivity : Activity() {
     }
 
     private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(25, 49, 73), Color.rgb(15, 31, 49), Color.rgb(20, 43, 64))).apply { cornerRadius = 22f; setStroke(1, Color.rgb(66, 111, 143)) }
+
+    private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(27, 51, 74), Color.rgb(17, 34, 52))).apply { cornerRadius = 18f; setStroke(1, Color.rgb(58, 99, 130)) }
 
     private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
 
