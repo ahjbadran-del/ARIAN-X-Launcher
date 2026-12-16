@@ -6,13 +6,19 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.icu.text.SimpleDateFormat
+import android.icu.util.PersianCalendar
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.*
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : Activity() {
     private val bg = Color.rgb(12, 22, 36)
@@ -22,10 +28,25 @@ class MainActivity : Activity() {
     private lateinit var appList: LinearLayout
     private lateinit var favoritesList: LinearLayout
     private lateinit var searchBox: EditText
+    private lateinit var clockText: TextView
+    private lateinit var persianDateText: TextView
     private var selected = "همه"
     private val favorites = linkedSetOf<String>()
     private data class AppEntry(val label: String, val packageName: String)
     private lateinit var apps: List<AppEntry>
+    private val clockHandler = Handler(Looper.getMainLooper())
+    private val clockTick = object : Runnable {
+        override fun run() {
+            if (::clockText.isInitialized) {
+                val now = Date()
+                clockText.text = java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
+                val faFormat = SimpleDateFormat("EEEE، d MMMM yyyy", Locale("fa", "IR"))
+                faFormat.calendar = PersianCalendar()
+                persianDateText.text = faFormat.format(now)
+            }
+            clockHandler.postDelayed(this, 30_000)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,6 +59,16 @@ class MainActivity : Activity() {
             .map { AppEntry(it.loadLabel(packageManager).toString(), it.activityInfo.packageName) }
             .distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
         buildUi()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::clockText.isInitialized) clockHandler.post(clockTick)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        clockHandler.removeCallbacks(clockTick)
     }
 
     private fun buildUi() {
@@ -61,9 +92,32 @@ class MainActivity : Activity() {
         val subtitle = TextView(this).apply {
             text = "BLUE / SILVER  •  SMART HOME"
             setTextColor(cyan); textSize = 11f
-            setPadding(5, 5, 5, 14)
+            setPadding(5, 5, 5, 12)
         }
         content.addView(subtitle)
+
+        val clockCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(14, 14, 14, 14)
+            background = rounded(panel, 20)
+        }
+        clockText = TextView(this).apply {
+            text = "--:--"; textSize = 42f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(silver); gravity = Gravity.CENTER
+        }
+        persianDateText = TextView(this).apply {
+            text = "تاریخ شمسی"; textSize = 14f
+            setTextColor(cyan); gravity = Gravity.CENTER
+            setPadding(0, 3, 0, 0)
+        }
+        clockCard.addView(clockText)
+        clockCard.addView(persianDateText)
+        content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, 4, 0, 10)
+        })
+        clockHandler.post(clockTick)
 
         val quick = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         quick.addView(actionButton("دوربین") { launchAction("android.media.action.IMAGE_CAPTURE") })
@@ -79,11 +133,8 @@ class MainActivity : Activity() {
         searchBox = EditText(this).apply {
             hint = "جست‌وجوی برنامه..."
             setHintTextColor(Color.rgb(145, 164, 183))
-            setTextColor(silver)
-            textSize = 14f
-            singleLine = true
-            setPadding(16, 4, 16, 4)
-            background = rounded(panel, 16)
+            setTextColor(silver); textSize = 14f; singleLine = true
+            setPadding(16, 4, 16, 4); background = rounded(panel, 16)
         }
         content.addView(searchBox, LinearLayout.LayoutParams(-1, 48).apply {
             setMargins(0, 0, 0, 10)
@@ -119,8 +170,7 @@ class MainActivity : Activity() {
     }
 
     private fun animateEntrance(view: View, delay: Long) {
-        view.alpha = 0f
-        view.translationY = 14f
+        view.alpha = 0f; view.translationY = 14f
         view.animate().alpha(1f).translationY(0f)
             .setStartDelay(delay).setDuration(320)
             .setInterpolator(DecelerateInterpolator()).start()
@@ -135,18 +185,13 @@ class MainActivity : Activity() {
 
     private fun renderApps() {
         if (!::appList.isInitialized) return
-        appList.removeAllViews()
-        favoritesList.removeAllViews()
-        val favoriteApps = apps.filter { favorites.contains(it.packageName) }
-        favoriteApps.forEach { favoritesList.addView(appRow(it)) }
-        if (favoriteApps.isEmpty()) {
+        renderGrid(favoritesList, apps.filter { favorites.contains(it.packageName) })
+        if (favorites.none { pkg -> apps.any { it.packageName == pkg } }) {
             favoritesList.addView(TextView(this).apply {
-                text = "برای افزودن برنامه، روی ستاره کنار آن بزن."
-                textSize = 12f; setTextColor(Color.LTGRAY)
-                setPadding(8, 4, 8, 8)
+                text = "برای افزودن برنامه، ستاره کنار آن را بزن."
+                textSize = 12f; setTextColor(Color.LTGRAY); setPadding(8, 4, 8, 8)
             })
         }
-
         val term = searchBox.text?.toString()?.trim().orEmpty()
         val filtered = apps.filter { a ->
             val categoryMatch = when (selected) {
@@ -159,47 +204,65 @@ class MainActivity : Activity() {
             }
             categoryMatch && (term.isEmpty() || a.label.contains(term, true) || a.packageName.contains(term, true))
         }
-        filtered.forEach { appList.addView(appRow(it)) }
+        renderGrid(appList, filtered)
         if (filtered.isEmpty()) appList.addView(TextView(this).apply {
-            text = "برنامه‌ای پیدا نشد."; setTextColor(Color.LTGRAY)
-            setPadding(8, 18, 8, 18)
+            text = "برنامه‌ای پیدا نشد."; setTextColor(Color.LTGRAY); setPadding(8, 18, 8, 18)
         })
     }
 
-    private fun appRow(app: AppEntry): View {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(12, 9, 12, 9)
-            background = rounded(panel, 15)
-            isClickable = true
-            isFocusable = true
+    private fun renderGrid(container: LinearLayout, items: List<AppEntry>) {
+        container.removeAllViews()
+        var line: LinearLayout? = null
+        items.forEachIndexed { index, app ->
+            if (index % 4 == 0) {
+                line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                container.addView(line)
+            }
+            line?.addView(appTile(app), LinearLayout.LayoutParams(0, 104, 1f).apply {
+                setMargins(3, 3, 3, 3)
+            })
+        }
+        val remainder = items.size % 4
+        if (remainder != 0 && line != null) {
+            repeat(4 - remainder) {
+                line?.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            }
+        }
+    }
+
+    private fun appTile(app: AppEntry): View {
+        val tile = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(4, 8, 4, 6)
+            background = rounded(panel, 16)
+            isClickable = true; isFocusable = true
         }
         val icon = ImageView(this).apply {
             try { setImageDrawable(packageManager.getApplicationIcon(app.packageName)) }
             catch (_: Exception) { setImageResource(android.R.drawable.sym_def_app_icon) }
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        row.addView(icon, LinearLayout.LayoutParams(38, 38).apply { setMargins(0, 0, 12, 0) })
-        val name = TextView(this).apply {
-            text = app.label; textSize = 15f; setTextColor(silver); maxLines = 1
+        tile.addView(icon, LinearLayout.LayoutParams(42, 42))
+        val label = TextView(this).apply {
+            text = app.label; textSize = 10f; setTextColor(silver)
+            gravity = Gravity.CENTER; maxLines = 2
+            setPadding(2, 5, 2, 0)
         }
-        row.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+        tile.addView(label, LinearLayout.LayoutParams(-1, -2))
         val star = TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
-            textSize = 22f; setTextColor(cyan); gravity = Gravity.CENTER
+            textSize = 14f; setTextColor(cyan); gravity = Gravity.CENTER
         }
-        row.addView(star, LinearLayout.LayoutParams(38, 42))
-        row.setOnClickListener {
+        tile.addView(star, LinearLayout.LayoutParams(-1, 20))
+        tile.setOnClickListener {
             packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
         }
         star.setOnClickListener {
             toggleFavorite(app.packageName)
             renderApps()
         }
-        return row.apply {
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 3, 0, 3) }
-        }
+        return tile
     }
 
     private fun toggleFavorite(packageName: String) {
