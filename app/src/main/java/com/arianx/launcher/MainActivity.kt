@@ -328,9 +328,10 @@ class MainActivity : Activity() {
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(5, 6, 5, 6)
+            setPadding(7, 8, 7, 8)
             background = premiumDock()
-            elevation = 18f
+            elevation = 22f
+            clipToOutline = true
         }
         val dialIntent = Intent(Intent.ACTION_DIAL)
         val smsIntent = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))
@@ -351,9 +352,9 @@ class MainActivity : Activity() {
             Triple("V2Box", v2boxIntent, v2boxPackage)
         ).forEach { (label, intent, pkg) ->
             dock.addView(dockButton(label, intent, pkg),
-                LinearLayout.LayoutParams(0, 66, 1f).apply { setMargins(3, 0, 3, 0) })
+                LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(4, 0, 4, 0) })
         }
-        root.addView(dock, LinearLayout.LayoutParams(-1, 78).apply { setMargins(0, 4, 0, 3) })
+        root.addView(dock, LinearLayout.LayoutParams(-1, 94).apply { setMargins(0, 5, 0, 4) })
 
         val mainPageLabel = TextView(this).apply {
             text = "خانه  •  صفحه ۱ از ۳"; textSize = 11f
@@ -488,7 +489,7 @@ class MainActivity : Activity() {
         if (compact) {
             items.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 116, 1f).apply { setMargins(4, 4, 4, 4) }) }
+                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 128, 1f).apply { setMargins(5, 5, 5, 5) }) }
                 if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 108, 1f))
                 container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
@@ -503,8 +504,8 @@ class MainActivity : Activity() {
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { app ->
-                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 120, 1f).apply {
-                        setMargins(4, 4, 4, 4)
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 132, 1f).apply {
+                        setMargins(5, 5, 5, 5)
                     })
                 }
                 if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 112, 1f))
@@ -544,7 +545,7 @@ class MainActivity : Activity() {
         top.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(if (compact) 50 else 64, if (compact) 50 else 64))
+        }, LinearLayout.LayoutParams(if (compact) 58 else 76, if (compact) 58 else 76))
         top.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
             textSize = 20f; setTextColor(cyan); gravity = Gravity.CENTER
@@ -651,8 +652,9 @@ class MainActivity : Activity() {
 
     private fun dockButton(label: String, intent: Intent?, packageName: String? = null): View {
         val tile = FrameLayout(this).apply {
-            background = raisedSurface(17)
-            elevation = 10f
+            background = dockTileSurface()
+            elevation = 15f
+            clipToOutline = true
             contentDescription = label
             isClickable = true
             isFocusable = true
@@ -670,7 +672,9 @@ class MainActivity : Activity() {
             setPadding(5, 5, 5, 5)
             contentDescription = label
         }
-        tile.addView(icon, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
+        tile.addView(icon, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER).apply {
+            setMargins(4, 4, 4, 4)
+        })
         tile.setOnClickListener {
             if (intent == null) {
                 Toast.makeText(this, "$label نصب نیست یا در دسترس نیست.", Toast.LENGTH_SHORT).show()
@@ -684,10 +688,18 @@ class MainActivity : Activity() {
 
     private fun premiumDock() = GradientDrawable(
         GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(54, 82, 111), Color.rgb(19, 38, 59), Color.rgb(7, 17, 31))
+        intArrayOf(Color.rgb(88, 119, 148), Color.rgb(27, 49, 73), Color.rgb(5, 13, 26))
     ).apply {
-        cornerRadius = 24f
-        setStroke(2, Color.rgb(94, 169, 208))
+        cornerRadius = 28f
+        setStroke(2, Color.rgb(111, 195, 235))
+    }
+
+    private fun dockTileSurface() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.rgb(65, 91, 119), Color.rgb(16, 31, 51), Color.rgb(3, 9, 19))
+    ).apply {
+        cornerRadius = 22f
+        setStroke(2, Color.rgb(94, 147, 185))
     }
 
     private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(57, 91, 122), Color.rgb(28, 54, 80), Color.rgb(12, 27, 46))).apply { cornerRadius = 24f; setStroke(2, Color.rgb(91, 172, 210)) }
