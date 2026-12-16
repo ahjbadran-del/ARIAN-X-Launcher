@@ -209,7 +209,7 @@ class MainActivity : Activity() {
             overScrollMode = View.OVER_SCROLL_NEVER
             setOnScrollChangeListener { _, scrollX, _, _, _ -> updatePageIndicator(scrollX) }
         }
-        appPager.addView(appList, FrameLayout.LayoutParams(-1, -2))
+        appPager.addView(appList, HorizontalScrollView.LayoutParams(-2, -2))
         drawer.addView(appPager, LinearLayout.LayoutParams(-1, 360))
         pageIndicator = TextView(this).apply {
             text = "صفحه ۱"
@@ -341,24 +341,34 @@ class MainActivity : Activity() {
         }
         val pageWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 28
         items.chunked(8).forEach { pageItems ->
-            val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val page = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(2, 2, 2, 2)
+            }
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                pair.forEach { app -> row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 86, 1f).apply { setMargins(3, 3, 3, 3) }) }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 86, 1f))
+                pair.forEach { app ->
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 88, 1f).apply {
+                        setMargins(4, 4, 4, 4)
+                    })
+                }
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 88, 1f))
                 page.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
         }
-        if (::appPager.isInitialized) appPager.post { appPager.scrollTo(0, 0); updatePageIndicator(0) }
+        if (::appPager.isInitialized) appPager.post {
+            appPager.scrollTo(0, 0)
+            updatePageIndicator(0)
+        }
     }
 
     private fun updatePageIndicator(scrollX: Int) {
         if (!::pageIndicator.isInitialized || !::appPager.isInitialized) return
         val width = appPager.width.coerceAtLeast(1)
-        val current = (scrollX / width) + 1
         val total = appList.childCount.coerceAtLeast(1)
-        pageIndicator.text = "صفحه $current از $total  •  برای جابه‌جایی بکش"
+        val current = ((scrollX + width / 2) / width + 1).coerceIn(1, total)
+        pageIndicator.text = "صفحه $current از $total  •  برای دیدن صفحه بعدی به چپ بکش"
     }
 
     private fun appGridTile(app: AppEntry, compact: Boolean): View {
