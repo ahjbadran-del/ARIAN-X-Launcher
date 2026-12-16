@@ -223,7 +223,76 @@ class MainActivity : Activity() {
         drawer.addView(moreAppsButton, LinearLayout.LayoutParams(-1, 42))
         content.addView(drawer)
         scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // Main horizontal pages: the original launcher and a visually distinct tools dashboard.
+        val mainPager = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            isFillViewport = true
+            isSmoothScrollingEnabled = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        val pageStrip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val pageWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 24
+        pageStrip.addView(scroll, LinearLayout.LayoutParams(pageWidth, -1))
+
+        val toolsBody = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(12, 16, 12, 16)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(20, 39, 62), Color.rgb(8, 17, 32))).apply { cornerRadius = 24f }
+        }
+        val toolsScroll = ScrollView(this).apply {
+            isFillViewport = true
+            isSmoothScrollingEnabled = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(toolsBody)
+        }
+        toolsBody.addView(TextView(this).apply {
+            text = "ARIAN X  /  CONTROL"; textSize = 21f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(cyan)
+            setPadding(4, 12, 4, 4)
+        })
+        toolsBody.addView(TextView(this).apply {
+            text = "فضای ابزارها"; textSize = 24f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
+            gravity = Gravity.RIGHT; setPadding(4, 12, 4, 18)
+        })
+        toolsBody.addView(sectionTitle("اتصال و دسترسی"))
+        val toolGrid = GridLayout(this).apply { columnCount = 2 }
+        listOf("مرکز کنترل", "تنظیمات لانچر", "دوربین", "تقویم", "V2Box", "یادداشت").forEach { label ->
+            val tile = actionButton(label) {
+                when (label) {
+                    "مرکز کنترل" -> showControlCenter()
+                    "تنظیمات لانچر" -> showLauncherSettings()
+                    "دوربین" -> launchAction("android.media.action.IMAGE_CAPTURE")
+                    "تقویم" -> openApp("calendar")
+                    "V2Box" -> openApp("v2box")
+                    else -> openApp("keep")
+                }
+            }
+            toolGrid.addView(tile, GridLayout.LayoutParams().apply {
+                width = pageWidth / 2 - 30
+                height = 76
+                setMargins(5, 6, 5, 6)
+            })
+        }
+        toolsBody.addView(toolGrid)
+        toolsBody.addView(sectionTitle("وضعیت دستگاه"))
+        toolsBody.addView(TextView(this).apply {
+            text = "ساعت، تاریخ شمسی و میزان باتری در صفحه خانه نمایش داده می‌شود.\nبرای جابه‌جایی بین فضاها، صفحه را به چپ یا راست بکش."
+            textSize = 14f; setTextColor(Color.LTGRAY); setPadding(8, 12, 8, 20)
+        })
+        pageStrip.addView(toolsScroll, LinearLayout.LayoutParams(pageWidth, -1))
+        mainPager.addView(pageStrip, FrameLayout.LayoutParams(-2, -1))
+        root.addView(mainPager, LinearLayout.LayoutParams(-1, 0, 1f))
+        val mainPageLabel = TextView(this).apply {
+            text = "خانه  •  صفحه ۱ از ۲"; textSize = 11f
+            gravity = Gravity.CENTER; setTextColor(cyan); setPadding(0, 6, 0, 4)
+        }
+        mainPager.setOnScrollChangeListener { _, x, _, _, _ ->
+            mainPageLabel.text = if (x < pageWidth / 2) "خانه  •  صفحه ۱ از ۲" else "ابزارها  •  صفحه ۲ از ۲"
+        }
+        root.addView(mainPageLabel)
         root.addView(TextView(this).apply {
             text = "ARIAN X"; gravity = Gravity.CENTER
             setTextColor(Color.GRAY); textSize = 9f; setPadding(0, 4, 0, 0)
