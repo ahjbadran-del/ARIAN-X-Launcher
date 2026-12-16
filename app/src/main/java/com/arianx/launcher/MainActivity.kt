@@ -825,7 +825,7 @@ private class ArianTextureDrawable(private val variant: Int) : Drawable() {
 
         // Neon scanning rails and tiny light particles.
         paint.shader = android.graphics.LinearGradient(0f, h * 0.22f, w, h * 0.22f,
-            intArrayOf(0x0038CFFF, 0x8838CFFF, 0x0038CFFF), null, Shader.TileMode.CLAMP)
+            intArrayOf(0x0038CFFF.toInt(), 0x8838CFFF.toInt(), 0x0038CFFF.toInt()), null, Shader.TileMode.CLAMP)
         paint.strokeWidth = 1.4f
         canvas.drawLine(0f, h * 0.22f, w, h * 0.22f, paint)
         canvas.drawLine(0f, h * 0.78f, w, h * 0.78f, paint)
