@@ -286,13 +286,15 @@ class MainActivity : Activity() {
     }
 
     private fun sectionTitle(value: String) = TextView(this).apply {
-        text = value; textSize = 16f; setTextColor(silver)
-        typeface = Typeface.DEFAULT_BOLD; setPadding(3, 10, 3, 6)
+        text = value; textSize = 17f; setTextColor(silver)
+        typeface = Typeface.DEFAULT_BOLD; setPadding(4, 16, 4, 8)
+        background = sectionAccent()
     }
 
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
-        text = label; textSize = 10f; setTextColor(silver); isAllCaps = false
-        background = rounded(panel, 14); setPadding(2, 0, 2, 0)
+        text = label; textSize = 11f; setTextColor(silver); isAllCaps = false
+        typeface = Typeface.DEFAULT_BOLD
+        background = rounded(Color.rgb(25, 47, 69), 13); setPadding(3, 0, 3, 0)
         layoutParams = LinearLayout.LayoutParams(0, 42, 1f).apply { setMargins(2, 2, 2, 2) }
         setOnClickListener { action() }
     }
@@ -362,8 +364,9 @@ class MainActivity : Activity() {
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(7, 5, 7, 5)
-            background = rounded(panel, 13)
+            setPadding(9, 7, 9, 7)
+            background = rounded(Color.rgb(21, 40, 60), 16)
+            elevation = 1.5f
             isClickable = true
             isFocusable = true
         }
@@ -478,6 +481,10 @@ class MainActivity : Activity() {
         if (!favorites.add(packageName)) favorites.remove(packageName)
         getSharedPreferences("arian_x", MODE_PRIVATE).edit().putStringSet("favorites", favorites.toSet()).apply()
     }
+
+    private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(25, 49, 73), Color.rgb(15, 31, 49), Color.rgb(20, 43, 64))).apply { cornerRadius = 22f; setStroke(1, Color.rgb(66, 111, 143)) }
+
+    private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
         setColor(color); cornerRadius = radius.toFloat(); setStroke(1, Color.rgb(48, 76, 99))
