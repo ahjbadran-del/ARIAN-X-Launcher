@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     private lateinit var gregorianDateText: TextView
     private lateinit var batteryText: TextView
     private lateinit var drawerToggle: Button
+    private var remoteConfig = ArianRemoteConfig()
     private var selected = "همه"
     private var drawerOpen = false
     private val favorites = linkedSetOf<String>()
@@ -69,6 +70,12 @@ class MainActivity : Activity() {
             .map { AppEntry(it.loadLabel(packageManager).toString(), it.activityInfo.packageName) }
             .distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
         buildUi()
+        RemoteConfigManager.load(this) { config ->
+            remoteConfig = config
+            if (::gregorianDateText.isInitialized) gregorianDateText.visibility = if (config.showGregorianDate) View.VISIBLE else View.GONE
+            if (::batteryText.isInitialized) batteryText.visibility = if (config.showBattery) View.VISIBLE else View.GONE
+            if (::favoritesList.isInitialized) renderApps()
+        }
     }
 
     override fun onResume() {
@@ -210,7 +217,7 @@ class MainActivity : Activity() {
 
     private fun renderApps() {
         if (!::appList.isInitialized) return
-        renderGrid(favoritesList, apps.filter { favorites.contains(it.packageName) }.take(8), true)
+        renderGrid(favoritesList, apps.filter { favorites.contains(it.packageName) }.take(remoteConfig.favoriteLimit), true)
         if (favorites.none { pkg -> apps.any { it.packageName == pkg } }) {
             favoritesList.addView(TextView(this).apply {
                 text = "از فهرست برنامه‌ها ستاره بزن تا اینجا اضافه شود."
