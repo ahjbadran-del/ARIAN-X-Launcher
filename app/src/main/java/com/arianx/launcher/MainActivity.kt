@@ -158,6 +158,18 @@ class MainActivity : Activity() {
         clockCard.addView(gregorianDateText); clockCard.addView(batteryText)
         content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 2, 0, 12) })
 
+        val contactShortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        contactShortcuts.addView(actionButton("تماس تلفنی  ☎") {
+            try { startActivity(Intent(Intent.ACTION_DIAL)) } catch (_: Exception) {
+                Toast.makeText(this@MainActivity, "شماره‌گیر در دسترس نیست.", Toast.LENGTH_SHORT).show()
+            }
+        })
+        contactShortcuts.addView(actionButton("پیامک  ✉") {
+            try { startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) } catch (_: Exception) {
+                Toast.makeText(this@MainActivity, "برنامه پیامک در دسترس نیست.", Toast.LENGTH_SHORT).show()
+            }
+        })
+        content.addView(contactShortcuts)
         val shortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         shortcuts.addView(actionButton("دوربین") { launchAction("android.media.action.IMAGE_CAPTURE") })
         shortcuts.addView(actionButton("تقویم") { openApp("calendar") })
