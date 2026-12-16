@@ -307,38 +307,51 @@ class MainActivity : Activity() {
         })
     }
 
+    // چیدمان دو ستونه با کارت‌های جمع‌وجور و نام‌های دوخطی
     private fun renderGrid(container: LinearLayout, items: List<AppEntry>, compact: Boolean) {
         container.removeAllViews()
-        items.forEach { app ->
-            container.addView(appTile(app), LinearLayout.LayoutParams(-1, if (compact) 54 else 58).apply {
-                setMargins(2, 3, 2, 3)
-            })
+        items.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { app ->
+                row.addView(appGridTile(app, compact), LinearLayout.LayoutParams(0, if (compact) 82 else 92, 1f).apply {
+                    setMargins(3, 3, 3, 3)
+                })
+            }
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, if (compact) 82 else 92, 1f))
+            container.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
     }
 
-    private fun appTile(app: AppEntry): View {
+    private fun appGridTile(app: AppEntry, compact: Boolean): View {
         val tile = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(12, 8, 12, 8)
-            background = rounded(panel, 14)
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(7, 5, 7, 5)
+            background = rounded(panel, 13)
             isClickable = true
             isFocusable = true
         }
-        val icon = ImageView(this).apply {
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        top.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }
-        tile.addView(icon, LinearLayout.LayoutParams(36, 36))
-        tile.addView(TextView(this).apply {
-            text = app.label; textSize = 13f; setTextColor(silver)
-            gravity = Gravity.CENTER_VERTICAL; maxLines = 1; setPadding(12, 0, 8, 0)
-        }, LinearLayout.LayoutParams(0, -1, 1f))
-        tile.addView(TextView(this).apply {
+        }, LinearLayout.LayoutParams(if (compact) 26 else 30, if (compact) 26 else 30))
+        top.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
-            textSize = 19f; setTextColor(cyan); gravity = Gravity.CENTER
+            textSize = 17f; setTextColor(cyan); gravity = Gravity.CENTER
+            setPadding(8, 0, 0, 0)
             setOnClickListener { toggleFavorite(app.packageName); renderApps() }
-        }, LinearLayout.LayoutParams(34, -1))
+        })
+        tile.addView(top, LinearLayout.LayoutParams(-1, 0, 1f))
+        tile.addView(TextView(this).apply {
+            text = app.label; textSize = if (compact) 10f else 11f
+            setTextColor(silver); gravity = Gravity.CENTER; maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(2, 2, 2, 0)
+        }, LinearLayout.LayoutParams(-1, 0, 1f))
         tile.setOnClickListener {
             packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
         }
