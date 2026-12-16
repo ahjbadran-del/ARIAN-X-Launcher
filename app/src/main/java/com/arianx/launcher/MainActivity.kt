@@ -8,6 +8,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.*
 
 class MainActivity : Activity() {
@@ -39,32 +41,46 @@ class MainActivity : Activity() {
         }
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(TextView(this).apply {
+
+        val header = TextView(this).apply {
             text = "ARIAN X\nلانچر اختصاصی آرین"
             setTextColor(silver); textSize = 25f
             typeface = Typeface.DEFAULT_BOLD
             setPadding(4, 8, 4, 4)
-        })
-        content.addView(TextView(this).apply {
+        }
+        content.addView(header)
+        animateEntrance(header, 0)
+
+        val subtitle = TextView(this).apply {
             text = "BLUE / SILVER  •  SMART HOME"
             setTextColor(cyan); textSize = 11f
             setPadding(5, 5, 5, 18)
-        })
+        }
+        content.addView(subtitle)
+        animateEntrance(subtitle, 90)
+
         val quick = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         quick.addView(actionButton("دوربین") { launchAction("android.media.action.IMAGE_CAPTURE") })
         quick.addView(actionButton("تنظیمات") { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) })
         quick.addView(actionButton("تقویم") { openApp("calendar") })
         content.addView(quick)
-        content.addView(TextView(this).apply {
+        animateEntrance(quick, 150)
+
+        val sectionTitle = TextView(this).apply {
             text = "برنامه‌های من"; textSize = 18f
             setTextColor(silver); typeface = Typeface.DEFAULT_BOLD
             setPadding(4, 16, 4, 10)
-        })
+        }
+        content.addView(sectionTitle)
+        animateEntrance(sectionTitle, 210)
+
         val cats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("همه", "گیم", "ابزار", "رسانه").forEach { c ->
             cats.addView(actionButton(c) { selected = c; renderApps() })
         }
         content.addView(cats)
+        animateEntrance(cats, 260)
+
         appList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(appList)
         scroll.addView(content)
@@ -77,11 +93,28 @@ class MainActivity : Activity() {
         renderApps()
     }
 
+    private fun animateEntrance(view: View, delay: Long) {
+        view.alpha = 0f
+        view.translationY = 18f
+        view.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay(delay)
+            .setDuration(420)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
+    }
+
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label; textSize = 11f; setTextColor(silver); isAllCaps = false
         background = rounded(panel, 18); setPadding(6, 2, 6, 2)
         layoutParams = LinearLayout.LayoutParams(0, 48, 1f).apply { setMargins(3, 3, 3, 3) }
-        setOnClickListener { action() }
+        setOnClickListener {
+            animate().scaleX(0.96f).scaleY(0.96f).setDuration(75).withEndAction {
+                animate().scaleX(1f).scaleY(1f).setDuration(110).start()
+                action()
+            }.start()
+        }
     }
 
     private fun renderApps() {
@@ -92,12 +125,26 @@ class MainActivity : Activity() {
             "ابزار" -> listOf("setting","file","clock","calculator","تنظیم","مدیریت","ماشین حساب").any { a.label.contains(it, true) }
             else -> true
         } }
-        filtered.forEach { a ->
-            appList.addView(TextView(this).apply {
+        filtered.forEachIndexed { index, a ->
+            val row = TextView(this).apply {
                 text = "▣   ${a.label}"; textSize = 15f; setTextColor(silver)
                 setPadding(18, 15, 18, 15); background = rounded(panel, 16)
-                setOnClickListener { packageManager.getLaunchIntentForPackage(a.packageName)?.let(::startActivity) }
-            }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 4, 0, 4) })
+                isClickable = true
+                setOnClickListener {
+                    animate().scaleX(0.985f).scaleY(0.985f).setDuration(70).withEndAction {
+                        packageManager.getLaunchIntentForPackage(a.packageName)?.let(::startActivity)
+                        animate().scaleX(1f).scaleY(1f).setDuration(90).start()
+                    }.start()
+                }
+            }
+            appList.addView(row, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 4, 0, 4) })
+            row.alpha = 0f
+            row.translationY = 14f
+            row.animate().alpha(1f).translationY(0f)
+                .setStartDelay((index.coerceAtMost(12) * 28L))
+                .setDuration(300)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
         }
         if (filtered.isEmpty()) appList.addView(TextView(this).apply {
             text = "برنامه‌ای در این دسته پیدا نشد."; setTextColor(Color.LTGRAY)
