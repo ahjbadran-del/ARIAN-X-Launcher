@@ -39,6 +39,8 @@ class MainActivity : Activity() {
     private var remoteConfig = ArianRemoteConfig()
     private var selected = "همه"
     private var drawerOpen = false
+    private var visibleAppCount = 24
+    private lateinit var moreAppsButton: Button
     private val favorites = linkedSetOf<String>()
     private data class AppEntry(val label: String, val packageName: String)
     private lateinit var apps: List<AppEntry>
@@ -94,10 +96,10 @@ class MainActivity : Activity() {
     private fun buildUi() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(14, 8, 14, 8)
+            setPadding(14, 28, 14, 8)
             setBackgroundColor(bg)
         }
-        val scroll = ScrollView(this)
+        val scroll = ScrollView(this).apply { isFillViewport = true; isSmoothScrollingEnabled = true; overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         val header = LinearLayout(this).apply {
@@ -106,11 +108,11 @@ class MainActivity : Activity() {
             setPadding(2, 8, 2, 8)
         }
         header.addView(TextView(this).apply {
-            text = "ARIAN X"; textSize = 21f
+            text = "ARIAN X"; textSize = 18f
             typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply {
-            text = "لانچر آرین"; textSize = 17f
+            text = "آرین"; textSize = 15f
             typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
         })
         content.addView(header)
@@ -177,6 +179,8 @@ class MainActivity : Activity() {
         drawer.addView(cats)
         appList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         drawer.addView(appList)
+        moreAppsButton = actionButton("نمایش برنامه‌های بیشتر") { visibleAppCount += 24; renderApps() }
+        drawer.addView(moreAppsButton, LinearLayout.LayoutParams(-1, 42))
         content.addView(drawer)
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -225,7 +229,7 @@ class MainActivity : Activity() {
             })
         }
         val term = searchBox.text?.toString()?.trim().orEmpty()
-        val filtered = apps.filter { a ->
+        val allFiltered = apps.filter { a ->
             val categoryMatch = when (selected) {
                 "گیم" -> a.label.contains("game", true) || a.label.contains("بازی")
                 "رسانه" -> listOf("music","video","photo","gallery","موسیقی","ویدیو","گالری").any { a.label.contains(it, true) }
@@ -234,7 +238,9 @@ class MainActivity : Activity() {
             }
             categoryMatch && (term.isEmpty() || a.label.contains(term, true) || a.packageName.contains(term, true))
         }
+        val filtered = allFiltered.take(visibleAppCount)
         renderGrid(appList, filtered, false)
+        moreAppsButton.visibility = if (allFiltered.size > visibleAppCount) View.VISIBLE else View.GONE
         if (filtered.isEmpty()) appList.addView(TextView(this).apply {
             text = "برنامه‌ای پیدا نشد."; setTextColor(Color.LTGRAY); setPadding(8, 12, 8, 12)
         })
@@ -242,42 +248,46 @@ class MainActivity : Activity() {
 
     private fun renderGrid(container: LinearLayout, items: List<AppEntry>, compact: Boolean) {
         container.removeAllViews()
-        var line: LinearLayout? = null
-        items.forEachIndexed { index, app ->
-            if (index % 4 == 0) {
-                line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                container.addView(line)
-            }
-            line?.addView(appTile(app), LinearLayout.LayoutParams(0, if (compact) 82 else 94, 1f).apply { setMargins(2, 2, 2, 2) })
-        }
-        val remainder = items.size % 4
-        if (remainder != 0 && line != null) repeat(4 - remainder) {
-            line?.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        items.forEach { app ->
+            container.addView(appTile(app), LinearLayout.LayoutParams(-1, if (compact) 54 else 58).apply {
+                setMargins(2, 3, 2, 3)
+            })
         }
     }
 
     private fun appTile(app: AppEntry): View {
         val tile = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(3, 5, 3, 4); background = rounded(panel, 13)
-            isClickable = true; isFocusable = true
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(12, 8, 12, 8)
+            background = rounded(panel, 14)
+            isClickable = true
+            isFocusable = true
         }
         val icon = ImageView(this).apply {
             try { setImageDrawable(packageManager.getApplicationIcon(app.packageName)) }
             catch (_: Exception) { setImageResource(android.R.drawable.sym_def_app_icon) }
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        tile.addView(icon, LinearLayout.LayoutParams(34, 34))
+        tile.addView(icon, LinearLayout.LayoutParams(36, 36))
         tile.addView(TextView(this).apply {
-            text = app.label; textSize = 9f; setTextColor(silver)
-            gravity = Gravity.CENTER; maxLines = 1; setPadding(1, 3, 1, 0)
-        }, LinearLayout.LayoutParams(-1, -2))
+            text = app.label; textSize = 13f; setTextColor(silver)
+            gravity = Gravity.CENTER_VERTICAL; maxLines = 1; setPadding(12, 0, 8, 0)
+        }, LinearLayout.LayoutParams(0, -1, 1f))
         tile.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
-            textSize = 12f; setTextColor(cyan); gravity = Gravity.CENTER
+            textSize = 19f; setTextColor(cyan); gravity = Gravity.CENTER
             setOnClickListener { toggleFavorite(app.packageName); renderApps() }
-        }, LinearLayout.LayoutParams(-1, 16))
-        tile.setOnClickListener { packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) } }
+        }, LinearLayout.LayoutParams(34, -1))
+        tile.setOnClickListener {
+            packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+        }
+        tile.setOnLongClickListener {
+            toggleFavorite(app.packageName)
+            renderApps()
+            Toast.makeText(this, if (favorites.contains(app.packageName)) "به منتخب‌ها اضافه شد" else "از منتخب‌ها حذف شد", Toast.LENGTH_SHORT).show()
+            true
+        }
         return tile
     }
 
