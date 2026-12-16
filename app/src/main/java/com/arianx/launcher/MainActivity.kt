@@ -29,6 +29,8 @@ class MainActivity : Activity() {
     private val cyan = Color.rgb(104, 204, 241)
     private val silver = Color.rgb(218, 228, 238)
     private lateinit var appList: LinearLayout
+    private lateinit var appPager: HorizontalScrollView
+    private lateinit var pageIndicator: TextView
     private lateinit var favoritesList: LinearLayout
     private lateinit var drawer: LinearLayout
     private lateinit var searchBox: EditText
@@ -199,8 +201,23 @@ class MainActivity : Activity() {
             cats.addView(actionButton(c) { selected = c; visibleAppCount = 24; renderApps() })
         }
         drawer.addView(cats)
-        appList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        drawer.addView(appList)
+        appList = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        appPager = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            isFillViewport = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            setOnScrollChangeListener { _, scrollX, _, _, _ -> updatePageIndicator(scrollX) }
+        }
+        appPager.addView(appList, HorizontalScrollView.LayoutParams(-1, -2))
+        drawer.addView(appPager, LinearLayout.LayoutParams(-1, 360))
+        pageIndicator = TextView(this).apply {
+            text = "صفحه ۱"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(cyan)
+            setPadding(0, 4, 0, 6)
+        }
+        drawer.addView(pageIndicator)
         moreAppsButton = actionButton("نمایش برنامه‌های بیشتر") { visibleAppCount += 24; renderApps() }
         drawer.addView(moreAppsButton, LinearLayout.LayoutParams(-1, 42))
         content.addView(drawer)
@@ -307,19 +324,38 @@ class MainActivity : Activity() {
         })
     }
 
-    // چیدمان دو ستونه با کارت‌های جمع‌وجور و نام‌های دوخطی
+    // صفحه‌بندی افقی فهرست برنامه‌ها؛ ۸ برنامه در هر صفحه
     private fun renderGrid(container: LinearLayout, items: List<AppEntry>, compact: Boolean) {
         container.removeAllViews()
-        items.chunked(2).forEach { pair ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            pair.forEach { app ->
-                row.addView(appGridTile(app, compact), LinearLayout.LayoutParams(0, if (compact) 82 else 92, 1f).apply {
-                    setMargins(3, 3, 3, 3)
-                })
+        if (compact) {
+            items.chunked(2).forEach { pair ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 82, 1f).apply { setMargins(3, 3, 3, 3) }) }
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 82, 1f))
+                container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
-            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, if (compact) 82 else 92, 1f))
-            container.addView(row, LinearLayout.LayoutParams(-1, -2))
+            return
         }
+        val pageWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 28
+        items.chunked(8).forEach { pageItems ->
+            val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            pageItems.chunked(2).forEach { pair ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                pair.forEach { app -> row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 86, 1f).apply { setMargins(3, 3, 3, 3) }) }
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 86, 1f))
+                page.addView(row, LinearLayout.LayoutParams(-1, -2))
+            }
+            container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
+        }
+        if (::appPager.isInitialized) appPager.post { appPager.scrollTo(0, 0); updatePageIndicator(0) }
+    }
+
+    private fun updatePageIndicator(scrollX: Int) {
+        if (!::pageIndicator.isInitialized || !::appPager.isInitialized) return
+        val width = appPager.width.coerceAtLeast(1)
+        val current = (scrollX / width) + 1
+        val total = appList.childCount.coerceAtLeast(1)
+        pageIndicator.text = "صفحه $current از $total  •  برای جابه‌جایی بکش"
     }
 
     private fun appGridTile(app: AppEntry, compact: Boolean): View {
