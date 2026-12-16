@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.icu.text.SimpleDateFormat
 import android.icu.util.Calendar
 import android.icu.util.ULocale
@@ -135,7 +136,7 @@ class MainActivity : Activity() {
 
         val clockCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(14, 14, 14, 14); background = premiumCard()
+            setPadding(14, 14, 14, 14); background = premiumCard(); elevation = 12f
         }
         clockText = TextView(this).apply {
             text = "--:--"; textSize = 42f; typeface = Typeface.DEFAULT_BOLD
@@ -222,7 +223,7 @@ class MainActivity : Activity() {
             setOnScrollChangeListener { _, scrollX, _, _, _ -> updatePageIndicator(scrollX) }
         }
         appPager.addView(appList, FrameLayout.LayoutParams(-2, -2))
-        drawer.addView(appPager, LinearLayout.LayoutParams(-1, 360))
+        drawer.addView(appPager, LinearLayout.LayoutParams(-1, 448))
         pageIndicator = TextView(this).apply {
             text = "صفحه ۱"
             textSize = 11f
@@ -413,10 +414,12 @@ class MainActivity : Activity() {
     }
 
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
-        text = label; textSize = 11f; setTextColor(silver); isAllCaps = false
+        text = label; textSize = 11.5f; setTextColor(silver); isAllCaps = false
         typeface = Typeface.DEFAULT_BOLD
-        background = rounded(Color.rgb(25, 47, 69), 13); setPadding(3, 0, 3, 0)
-        layoutParams = LinearLayout.LayoutParams(0, 42, 1f).apply { setMargins(2, 2, 2, 2) }
+        background = raisedSurface(14); setPadding(4, 0, 4, 0)
+        elevation = 7f
+        stateListAnimator = null
+        layoutParams = LinearLayout.LayoutParams(0, 46, 1f).apply { setMargins(3, 4, 3, 5) }
         setOnClickListener { action() }
     }
 
@@ -453,8 +456,8 @@ class MainActivity : Activity() {
         if (compact) {
             items.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 82, 1f).apply { setMargins(3, 3, 3, 3) }) }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 82, 1f))
+                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 108, 1f).apply { setMargins(4, 4, 4, 4) }) }
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 108, 1f))
                 container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             return
@@ -468,11 +471,11 @@ class MainActivity : Activity() {
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { app ->
-                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 88, 1f).apply {
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 112, 1f).apply {
                         setMargins(4, 4, 4, 4)
                     })
                 }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 88, 1f))
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 112, 1f))
                 page.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
@@ -495,9 +498,10 @@ class MainActivity : Activity() {
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(9, 7, 9, 7)
+            setPadding(8, 8, 8, 8)
             background = appTileBackground()
-            elevation = 2f
+            elevation = 9f
+            clipToOutline = true
             isClickable = true
             isFocusable = true
         }
@@ -508,16 +512,16 @@ class MainActivity : Activity() {
         top.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(if (compact) 26 else 30, if (compact) 26 else 30))
+        }, LinearLayout.LayoutParams(if (compact) 44 else 54, if (compact) 44 else 54))
         top.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
-            textSize = 17f; setTextColor(cyan); gravity = Gravity.CENTER
+            textSize = 20f; setTextColor(cyan); gravity = Gravity.CENTER
             setPadding(8, 0, 0, 0)
             setOnClickListener { toggleFavorite(app.packageName); renderApps() }
         })
         tile.addView(top, LinearLayout.LayoutParams(-1, 0, 1f))
         tile.addView(TextView(this).apply {
-            text = app.label; textSize = if (compact) 10f else 11f
+            text = app.label; textSize = if (compact) 11f else 12f
             setTextColor(silver); gravity = Gravity.CENTER; maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(2, 2, 2, 0)
@@ -613,11 +617,26 @@ class MainActivity : Activity() {
         getSharedPreferences("arian_x", MODE_PRIVATE).edit().putStringSet("favorites", favorites.toSet()).apply()
     }
 
-    private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(25, 49, 73), Color.rgb(15, 31, 49), Color.rgb(20, 43, 64))).apply { cornerRadius = 22f; setStroke(1, Color.rgb(66, 111, 143)) }
+    private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(57, 91, 122), Color.rgb(28, 54, 80), Color.rgb(12, 27, 46))).apply { cornerRadius = 24f; setStroke(2, Color.rgb(91, 172, 210)) }
 
-    private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(27, 51, 74), Color.rgb(17, 34, 52))).apply { cornerRadius = 18f; setStroke(1, Color.rgb(58, 99, 130)) }
+    private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(62, 94, 124), Color.rgb(31, 58, 84), Color.rgb(13, 29, 48))).apply { cornerRadius = 20f; setStroke(1.5f, Color.rgb(92, 155, 190)); setDither(true) }
 
     private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
+
+    private fun raisedSurface(radius: Int): StateListDrawable {
+        val states = StateListDrawable()
+        val pressed = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.rgb(74, 132, 166), Color.rgb(27, 58, 86))).apply {
+            cornerRadius = radius.toFloat(); setStroke(2, cyan)
+        }
+        val normal = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.rgb(55, 87, 116), Color.rgb(28, 51, 75), Color.rgb(13, 28, 46))).apply {
+            cornerRadius = radius.toFloat(); setStroke(1, Color.rgb(85, 139, 173))
+        }
+        states.addState(intArrayOf(android.R.attr.state_pressed), pressed)
+        states.addState(intArrayOf(), normal)
+        return states
+    }
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
         setColor(color); cornerRadius = radius.toFloat(); setStroke(1, Color.rgb(48, 76, 99))
