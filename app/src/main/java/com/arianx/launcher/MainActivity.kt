@@ -468,11 +468,21 @@ class MainActivity : Activity() {
 
     private fun renderApps() {
         if (!::appList.isInitialized) return
-        renderGrid(favoritesList, apps.filter { favorites.contains(it.packageName) }.take(remoteConfig.favoriteLimit), true)
-        if (favorites.none { pkg -> apps.any { it.packageName == pkg } }) {
+        val savedApps = apps.filter { favorites.contains(it.packageName) }
+        val homeApps = if (savedApps.isNotEmpty()) savedApps.take(remoteConfig.favoriteLimit) else {
+            val priority = listOf("camera", "chrome", "gallery", "photos", "settings", "maps", "music", "video", "files", "play")
+            apps.sortedBy { app ->
+                val index = priority.indexOfFirst { key ->
+                    app.packageName.contains(key, true) || app.label.contains(key, true)
+                }
+                if (index < 0) 99 else index
+            }.take(8)
+        }
+        renderGrid(favoritesList, homeApps, true)
+        if (homeApps.isEmpty()) {
             favoritesList.addView(TextView(this).apply {
-                text = "از فهرست برنامه‌ها ستاره بزن تا اینجا اضافه شود."
-                textSize = 11f; setTextColor(Color.LTGRAY); setPadding(4, 2, 4, 4)
+                text = "برنامه‌ای برای نمایش پیدا نشد."
+                textSize = 12f; setTextColor(Color.LTGRAY); setPadding(8, 8, 8, 8)
             })
         }
         val term = searchBox.text?.toString()?.trim().orEmpty()
