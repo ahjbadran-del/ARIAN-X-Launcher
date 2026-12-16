@@ -2,12 +2,14 @@ package com.arianx.launcher
 
 import android.app.Activity
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.icu.text.SimpleDateFormat
 import android.icu.util.PersianCalendar
+import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -30,6 +32,8 @@ class MainActivity : Activity() {
     private lateinit var searchBox: EditText
     private lateinit var clockText: TextView
     private lateinit var persianDateText: TextView
+    private lateinit var gregorianDateText: TextView
+    private lateinit var batteryText: TextView
     private var selected = "همه"
     private val favorites = linkedSetOf<String>()
     private data class AppEntry(val label: String, val packageName: String)
@@ -43,6 +47,8 @@ class MainActivity : Activity() {
                 val faFormat = SimpleDateFormat("EEEE، d MMMM yyyy", Locale("fa", "IR"))
                 faFormat.calendar = PersianCalendar()
                 persianDateText.text = faFormat.format(now)
+                gregorianDateText.text = java.text.SimpleDateFormat("dd MMMM yyyy", Locale.ENGLISH).format(now)
+                updateBattery()
             }
             clockHandler.postDelayed(this, 30_000)
         }
@@ -112,18 +118,36 @@ class MainActivity : Activity() {
             setTextColor(cyan); gravity = Gravity.CENTER
             setPadding(0, 3, 0, 0)
         }
+        gregorianDateText = TextView(this).apply {
+            text = "Gregorian date"; textSize = 11f
+            setTextColor(Color.LTGRAY); gravity = Gravity.CENTER
+            setPadding(0, 3, 0, 0)
+        }
+        batteryText = TextView(this).apply {
+            text = "باتری: --%"; textSize = 11f
+            setTextColor(silver); gravity = Gravity.CENTER
+            setPadding(0, 7, 0, 0)
+        }
         clockCard.addView(clockText)
         clockCard.addView(persianDateText)
+        clockCard.addView(gregorianDateText)
+        clockCard.addView(batteryText)
         content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, 4, 0, 10)
         })
         clockHandler.post(clockTick)
 
-        val quick = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        quick.addView(actionButton("دوربین") { launchAction("android.media.action.IMAGE_CAPTURE") })
-        quick.addView(actionButton("تنظیمات") { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) })
-        quick.addView(actionButton("تقویم") { openApp("calendar") })
-        content.addView(quick)
+        val quickRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        quickRow1.addView(actionButton("دوربین") { launchAction("android.media.action.IMAGE_CAPTURE") })
+        quickRow1.addView(actionButton("تنظیمات") { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) })
+        quickRow1.addView(actionButton("تقویم") { openApp("calendar") })
+        content.addView(quickRow1)
+
+        val quickRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        quickRow2.addView(actionButton("V2Box") { openApp("v2box") })
+        quickRow2.addView(actionButton("یادداشت") { openApp("keep") })
+        quickRow2.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        content.addView(quickRow2)
 
         content.addView(sectionTitle("برنامه‌های منتخب"))
         favoritesList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -161,6 +185,16 @@ class MainActivity : Activity() {
         })
         setContentView(root)
         renderApps()
+    }
+
+    private fun updateBattery() {
+        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        if (level >= 0 && scale > 0) {
+            val percent = (level * 100) / scale
+            batteryText.text = "باتری دستگاه: $percent%"
+        }
     }
 
     private fun sectionTitle(value: String) = TextView(this).apply {
@@ -281,8 +315,13 @@ class MainActivity : Activity() {
     }
 
     private fun openApp(keyword: String) {
-        apps.firstOrNull { it.label.contains(keyword, true) }?.let {
-            packageManager.getLaunchIntentForPackage(it.packageName)?.let(::startActivity)
+        val app = apps.firstOrNull {
+            it.label.contains(keyword, true) || it.packageName.contains(keyword, true)
         }
+        if (app == null) {
+            Toast.makeText(this, "این برنامه نصب نیست.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        packageManager.getLaunchIntentForPackage(app.packageName)?.let(::startActivity)
     }
 }
