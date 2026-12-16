@@ -8,7 +8,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.icu.text.SimpleDateFormat
-import android.icu.util.PersianCalendar
+import android.icu.util.Calendar
+import android.icu.util.ULocale
 import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Handler
@@ -44,8 +45,9 @@ class MainActivity : Activity() {
             if (::clockText.isInitialized) {
                 val now = Date()
                 clockText.text = java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
-                val faFormat = SimpleDateFormat("EEEE، d MMMM yyyy", Locale("fa", "IR"))
-                faFormat.calendar = PersianCalendar()
+                val persianLocale = ULocale("fa_IR@calendar=persian")
+                val faFormat = SimpleDateFormat("EEEE، d MMMM yyyy", persianLocale)
+                faFormat.calendar = Calendar.getInstance(persianLocale)
                 persianDateText.text = faFormat.format(now)
                 gregorianDateText.text = java.text.SimpleDateFormat("dd MMMM yyyy", Locale.ENGLISH).format(now)
                 updateBattery()
@@ -157,7 +159,7 @@ class MainActivity : Activity() {
         searchBox = EditText(this).apply {
             hint = "جست‌وجوی برنامه..."
             setHintTextColor(Color.rgb(145, 164, 183))
-            setTextColor(silver); textSize = 14f; singleLine = true
+            setTextColor(silver); textSize = 14f; setSingleLine(true)
             setPadding(16, 4, 16, 4); background = rounded(panel, 16)
         }
         content.addView(searchBox, LinearLayout.LayoutParams(-1, 48).apply {
