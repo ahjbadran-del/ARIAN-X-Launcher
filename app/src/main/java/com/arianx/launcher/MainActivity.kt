@@ -488,7 +488,7 @@ class MainActivity : Activity() {
         if (compact) {
             items.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 108, 1f).apply { setMargins(4, 4, 4, 4) }) }
+                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 116, 1f).apply { setMargins(4, 4, 4, 4) }) }
                 if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 108, 1f))
                 container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
@@ -503,7 +503,7 @@ class MainActivity : Activity() {
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { app ->
-                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 112, 1f).apply {
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 120, 1f).apply {
                         setMargins(4, 4, 4, 4)
                     })
                 }
@@ -544,7 +544,7 @@ class MainActivity : Activity() {
         top.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(if (compact) 44 else 54, if (compact) 44 else 54))
+        }, LinearLayout.LayoutParams(if (compact) 50 else 64, if (compact) 50 else 64))
         top.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
             textSize = 20f; setTextColor(cyan); gravity = Gravity.CENTER
