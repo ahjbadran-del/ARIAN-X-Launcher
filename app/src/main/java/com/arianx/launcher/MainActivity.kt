@@ -209,7 +209,7 @@ class MainActivity : Activity() {
             overScrollMode = View.OVER_SCROLL_NEVER
             setOnScrollChangeListener { _, scrollX, _, _, _ -> updatePageIndicator(scrollX) }
         }
-        appPager.addView(appList, HorizontalScrollView.LayoutParams(-2, -2))
+        appPager.addView(appList, FrameLayout.LayoutParams(-2, -2))
         drawer.addView(appPager, LinearLayout.LayoutParams(-1, 360))
         pageIndicator = TextView(this).apply {
             text = "صفحه ۱"
