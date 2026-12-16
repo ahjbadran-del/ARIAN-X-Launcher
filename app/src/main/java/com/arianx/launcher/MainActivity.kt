@@ -6,6 +6,14 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.RadialGradient
+import android.graphics.Shader
+import android.graphics.PixelFormat
+import android.graphics.drawable.Drawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
@@ -113,7 +121,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 22, 12, 8)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(4, 10, 22), Color.rgb(12, 31, 54), Color.rgb(3, 10, 23))).apply { setDither(true) }
+            background = ArianTextureDrawable(0)
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; isSmoothScrollingEnabled = true; overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -250,10 +258,7 @@ class MainActivity : Activity() {
         val appsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 18, 12, 12)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 15, 31), Color.rgb(18, 45, 70), Color.rgb(4, 12, 26))).apply {
-                setStroke(1, Color.rgb(42, 118, 166)); cornerRadius = 24f
-            }
+            background = ArianTextureDrawable(1)
         }
         appsBody.addView(TextView(this).apply {
             text = "ARIAN X  /  APPS"; textSize = 21f
@@ -278,10 +283,7 @@ class MainActivity : Activity() {
         val toolsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(12, 16, 12, 16)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 17, 35), Color.rgb(16, 43, 69), Color.rgb(3, 10, 23))).apply {
-                cornerRadius = 26f; setStroke(1, Color.rgb(45, 128, 178))
-            }
+            background = ArianTextureDrawable(2)
         }
         val toolsScroll = ScrollView(this).apply {
             isFillViewport = true
@@ -707,13 +709,13 @@ class MainActivity : Activity() {
     }
 
     private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(106, 145, 178), Color.rgb(37, 76, 111), Color.rgb(7, 23, 43))).apply {
-        cornerRadius = 27f; setStroke(2, Color.rgb(105, 207, 255)); setDither(true)
+        intArrayOf(Color.rgb(139, 179, 209), Color.rgb(45, 92, 135), Color.rgb(5, 20, 42))).apply {
+        cornerRadius = 27f; setStroke(2, Color.rgb(117, 224, 255)); setDither(true)
     }
 
     private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(95, 132, 166), Color.rgb(35, 72, 108), Color.rgb(6, 20, 39))).apply {
-        cornerRadius = 23f; setStroke(2, Color.rgb(99, 202, 250)); setDither(true)
+        intArrayOf(Color.rgb(122, 161, 194), Color.rgb(38, 82, 124), Color.rgb(4, 17, 36))).apply {
+        cornerRadius = 23f; setStroke(2, Color.rgb(116, 218, 255)); setDither(true)
     }
 
     private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
@@ -751,4 +753,99 @@ class MainActivity : Activity() {
         }
         packageManager.getLaunchIntentForPackage(app.packageName)?.let(::startActivity)
     }
+}
+
+
+/** Procedural cyber-metal texture: deep gradient, hex mesh, neon bloom and scanning streaks. */
+private class ArianTextureDrawable(private val variant: Int) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
+    private val density get() = 1f
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val w = b.width().toFloat()
+        val h = b.height().toFloat()
+        if (w <= 0f || h <= 0f) return
+        val colors = when (variant) {
+            1 -> intArrayOf(Color.rgb(3, 11, 25), Color.rgb(13, 39, 65), Color.rgb(3, 12, 27))
+            2 -> intArrayOf(Color.rgb(2, 9, 22), Color.rgb(10, 34, 60), Color.rgb(2, 9, 22))
+            else -> intArrayOf(Color.rgb(2, 8, 20), Color.rgb(11, 30, 52), Color.rgb(2, 8, 20))
+        }
+        paint.shader = android.graphics.LinearGradient(0f, 0f, w, h, colors, null, Shader.TileMode.CLAMP)
+        canvas.drawRect(b, paint)
+        paint.shader = null
+
+        // Soft blue light pools in opposing corners.
+        val glowRadius = maxOf(w, h) * 0.62f
+        val glowCenters = if (variant == 2) listOf(0.82f to 0.18f, 0.12f to 0.78f) else listOf(0.12f to 0.16f, 0.88f to 0.82f)
+        glowCenters.forEachIndexed { index, p ->
+            paint.shader = RadialGradient(w * p.first, h * p.second, glowRadius,
+                intArrayOf(if (index == 0) 0x4430BFFF else 0x33207EFF, 0x0020A0FF),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawRect(b, paint)
+        }
+        paint.shader = null
+
+        // Fine diagonal brushed-metal grain.
+        paint.color = 0x183D9CCB
+        paint.strokeWidth = 0.7f
+        var x = -h
+        while (x < w + h) {
+            canvas.drawLine(x, 0f, x + h * 0.58f, h, paint)
+            x += 17f
+        }
+
+        // Repeating hexagonal microtexture, brighter near the edges.
+        val radius = 13f
+        val stepX = radius * 1.72f
+        val stepY = radius * 1.5f
+        var row = 0
+        var y = 8f
+        while (y < h) {
+            var hx = if (row % 2 == 0) 8f else 8f + stepX / 2f
+            while (hx < w) {
+                val edgeFactor = minOf(hx / w, 1f - hx / w, y / h, 1f - y / h)
+                paint.color = if (edgeFactor < 0.13f) 0x2858BCEB else 0x123C8CB8
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 0.8f
+                val path = Path()
+                for (i in 0..5) {
+                    val angle = Math.PI / 3.0 * i - Math.PI / 6.0
+                    val px = hx + (radius * 0.62f * kotlin.math.cos(angle)).toFloat()
+                    val py = y + (radius * 0.62f * kotlin.math.sin(angle)).toFloat()
+                    if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                }
+                path.close()
+                canvas.drawPath(path, paint)
+                hx += stepX
+            }
+            row++
+            y += stepY
+        }
+        paint.style = Paint.Style.FILL
+
+        // Neon scanning rails and tiny light particles.
+        paint.shader = android.graphics.LinearGradient(0f, h * 0.22f, w, h * 0.22f,
+            intArrayOf(0x0038CFFF, 0x8838CFFF, 0x0038CFFF), null, Shader.TileMode.CLAMP)
+        paint.strokeWidth = 1.4f
+        canvas.drawLine(0f, h * 0.22f, w, h * 0.22f, paint)
+        canvas.drawLine(0f, h * 0.78f, w, h * 0.78f, paint)
+        paint.shader = null
+        val seed = (variant + 1) * 17
+        for (i in 0 until 26) {
+            val px = ((i * 73 + seed * 19) % 997) / 997f * w
+            val py = ((i * 137 + seed * 31) % 991) / 991f * h
+            paint.color = if (i % 4 == 0) 0xAA70DFFF.toInt() else 0x4775CFFF
+            canvas.drawCircle(px, py, if (i % 4 == 0) 1.8f else 1.0f, paint)
+        }
+        // Inner metallic edge.
+        paint.color = 0x285BC7F2
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 1f
+        canvas.drawRect(1f, 1f, w - 1f, h - 1f, paint)
+        paint.style = Paint.Style.FILL
+    }
+    override fun setAlpha(alpha: Int) { paint.alpha = alpha }
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) { paint.colorFilter = colorFilter }
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.OPAQUE
 }
