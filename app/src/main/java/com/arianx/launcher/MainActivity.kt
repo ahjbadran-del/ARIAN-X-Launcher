@@ -45,6 +45,10 @@ class MainActivity : Activity() {
     private val favorites = linkedSetOf<String>()
     private data class AppEntry(val label: String, val packageName: String)
     private lateinit var apps: List<AppEntry>
+    private val iconCache = mutableMapOf<String, android.graphics.drawable.Drawable>()
+    private val appLoader = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val searchHandler = Handler(Looper.getMainLooper())
+    private var searchRunnable: Runnable? = null
     private val clockHandler = Handler(Looper.getMainLooper())
     private val clockTick = object : Runnable {
         override fun run() {
@@ -296,7 +300,7 @@ class MainActivity : Activity() {
             categoryMatch && (term.isEmpty() || a.label.contains(term, true) || a.packageName.contains(term, true))
         }
         val filtered = allFiltered.take(visibleAppCount)
-        renderGrid(appList, filtered)
+        renderGrid(appList, filtered, false)
         moreAppsButton.visibility = if (allFiltered.size > visibleAppCount) View.VISIBLE else View.GONE
         if (filtered.isEmpty()) appList.addView(TextView(this).apply {
             text = "برنامه‌ای پیدا نشد."; setTextColor(Color.LTGRAY); setPadding(8, 12, 8, 12)
