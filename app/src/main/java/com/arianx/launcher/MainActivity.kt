@@ -1630,7 +1630,6 @@ private class NexusOrbView(context: android.content.Context) : View(context) {
         canvas.drawText("NX", cx, cy + r * 0.18f, p)
         p.clearShadowLayer()
         p.textSize = r * 0.13f
-        p.letterSpacing = 0f
         p.color = 0xFFBDEEFF.toInt()
         canvas.drawText("CORE", cx, cy + r * 0.40f, p)
         p.color = Color.WHITE
