@@ -225,8 +225,21 @@ class MainActivity : Activity() {
         appPager = NestedHorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             isFillViewport = true
+            isSmoothScrollingEnabled = true
             overScrollMode = View.OVER_SCROLL_NEVER
             setOnScrollChangeListener { _, scrollX, _, _, _ -> updatePageIndicator(scrollX) }
+            setOnTouchListener { _, event ->
+                if (event.action == android.view.MotionEvent.ACTION_UP ||
+                    event.action == android.view.MotionEvent.ACTION_CANCEL) {
+                    post {
+                        val pageWidth = width.coerceAtLeast(1)
+                        val page = ((scrollX + pageWidth / 2f) / pageWidth).toInt()
+                            .coerceIn(0, (appList.childCount - 1).coerceAtLeast(0))
+                        smoothScrollTo(page * pageWidth, 0)
+                    }
+                }
+                false
+            }
         }
         appPager.addView(appList, FrameLayout.LayoutParams(-2, -2))
         drawer.addView(appPager, LinearLayout.LayoutParams(-1, 640))
@@ -248,6 +261,18 @@ class MainActivity : Activity() {
             isFillViewport = true
             isSmoothScrollingEnabled = true
             overScrollMode = View.OVER_SCROLL_NEVER
+            // هر حرکت افقی در پایان روی یک صفحه کامل می‌ایستد؛ نیم‌صفحه دیده نمی‌شود.
+            setOnTouchListener { view, event ->
+                if (event.action == android.view.MotionEvent.ACTION_UP ||
+                    event.action == android.view.MotionEvent.ACTION_CANCEL) {
+                    post {
+                        val pageWidth = width.coerceAtLeast(1)
+                        val page = ((scrollX + pageWidth / 2f) / pageWidth).toInt().coerceIn(0, 2)
+                        smoothScrollTo(page * pageWidth, 0)
+                    }
+                }
+                false
+            }
         }
         val pageStrip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val pageWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 24
@@ -511,7 +536,8 @@ class MainActivity : Activity() {
             }
             return
         }
-        val pageWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 28
+        val screenWidthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
+        val pageWidth = appPager.width.takeIf { it > 0 } ?: (screenWidthDp - 48).coerceAtLeast(240)
         items.chunked(8).forEach { pageItems ->
             val page = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -530,6 +556,14 @@ class MainActivity : Activity() {
             container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
         }
         if (::appPager.isInitialized) appPager.post {
+            val viewport = appPager.width.coerceAtLeast(1)
+            for (index in 0 until appList.childCount) {
+                val page = appList.getChildAt(index)
+                if (page.layoutParams.width != viewport) {
+                    page.layoutParams = page.layoutParams.apply { width = viewport }
+                }
+            }
+            appList.requestLayout()
             appPager.scrollTo(0, 0)
             updatePageIndicator(0)
         }
@@ -547,9 +581,9 @@ class MainActivity : Activity() {
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(5, 7, 5, 7)
+            setPadding(7, 9, 7, 9)
             background = appTileBackground()
-            elevation = 13f
+            elevation = 17f
             clipToOutline = true
             isClickable = true
             isFocusable = true
@@ -561,7 +595,9 @@ class MainActivity : Activity() {
         top.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(124, 124))
+            setPadding(5, 5, 5, 5)
+            elevation = 8f
+        }, LinearLayout.LayoutParams(132, 132))
         top.addView(TextView(this).apply {
             text = if (favorites.contains(app.packageName)) "★" else "☆"
             textSize = 20f; setTextColor(cyan); gravity = Gravity.CENTER
@@ -710,22 +746,50 @@ class MainActivity : Activity() {
         setStroke(2, Color.rgb(117, 220, 255))
     }
 
-    private fun dockTileSurface() = GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(98, 137, 170), Color.rgb(24, 52, 80), Color.rgb(3, 10, 22))
-    ).apply {
-        cornerRadius = 24f
-        setStroke(2, Color.rgb(105, 199, 245))
+    private fun dockTileSurface(): Drawable {
+        val frame = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFFB7EDFF.toInt(), 0xFF2878A8.toInt(), 0xFF041426.toInt())).apply {
+            cornerRadius = 24f
+            setStroke(2, 0xFF8CEBFF.toInt())
+        }
+        val inset = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xCC193B5A.toInt(), 0xEE030B19.toInt())).apply {
+            cornerRadius = 21f
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(frame, inset)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+        }
     }
 
-    private fun premiumCard() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(139, 179, 209), Color.rgb(45, 92, 135), Color.rgb(5, 20, 42))).apply {
-        cornerRadius = 30f; setStroke(3, Color.rgb(117, 224, 255)); setDither(true)
+    private fun premiumCard(): Drawable {
+        val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFF9CDFFF.toInt(), 0xFF236A9E.toInt(), 0xFF07182D.toInt())).apply {
+            cornerRadius = 30f
+            setStroke(2, 0xFF8BE8FF.toInt())
+        }
+        val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xAA6FB4E0.toInt(), 0x99284F78.toInt(), 0xEE06162B.toInt())).apply {
+            cornerRadius = 27f
+            setStroke(1, 0x667CE6FF)
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(outer, glass)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+        }
     }
 
-    private fun appTileBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(122, 161, 194), Color.rgb(38, 82, 124), Color.rgb(4, 17, 36))).apply {
-        cornerRadius = 25f; setStroke(2, Color.rgb(91, 211, 255)); setDither(true)
+    private fun appTileBackground(): Drawable {
+        val frame = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFF9CEBFF.toInt(), 0xFF267CB5.toInt(), 0xFF06162B.toInt())).apply {
+            cornerRadius = 25f
+            setStroke(2, 0xFF77DFFF.toInt())
+        }
+        val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xBB315F88.toInt(), 0xCC102B49.toInt(), 0xF0051428.toInt())).apply {
+            cornerRadius = 22f
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(frame, glass)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+        }
     }
 
     private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
@@ -846,74 +910,167 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
             synchronized(this) {
                 cachedWallpaper?.let { return it }
                 // Never let an optional wallpaper asset prevent the launcher from opening.
-                val safeBitmap = runCatching {
-                    context.assets.open("arian_wallpaper.jpg.b64").bufferedReader().use { it.readText().trim() }
-                        .let { encoded ->
-                            val bytes = Base64.decode(encoded, Base64.DEFAULT)
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                        }
-                }.getOrNull()
-                val bitmap = safeBitmap ?: createFallbackWallpaper()
+                // Draw a crisp high-resolution wallpaper locally: no network, no decoding stutter.
+                val bitmap = createPremiumWallpaper()
                 cachedWallpaper = bitmap
                 return bitmap
             }
         }
 
-        private fun createFallbackWallpaper(): Bitmap {
-            val width = 512
-            val height = 1024
+        private fun createPremiumWallpaper(): Bitmap {
+            val width = 900
+            val height = 2000
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            p.shader = android.graphics.LinearGradient(
-                0f, 0f, width.toFloat(), height.toFloat(),
-                intArrayOf(0xFF142C43.toInt(), 0xFF0A1B30.toInt(), 0xFF050C19.toInt()),
-                null, Shader.TileMode.CLAMP
-            )
+            val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+            // Deep-space base with a soft blue horizon.
+            p.shader = android.graphics.LinearGradient(0f, 0f, 0f, height.toFloat(),
+                intArrayOf(0xFF020916.toInt(), 0xFF08213C.toInt(), 0xFF07172C.toInt(), 0xFF020813.toInt()),
+                floatArrayOf(0f, 0.38f, 0.72f, 1f), Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
             p.shader = null
 
-            // Soft moon glow and sparse stars add depth without heavy image decoding.
-            p.shader = RadialGradient(365f, 190f, 150f,
-                intArrayOf(0x443DD4FF, 0x113DD4FF, 0x003DD4FF.toInt()),
+            // Planet halo and glassy ring.
+            p.shader = RadialGradient(650f, 260f, 270f,
+                intArrayOf(0xFFBDEEFF.toInt(), 0xFF287EB9.toInt(), 0x6635BFFF, 0x0035BFFF),
                 null, Shader.TileMode.CLAMP)
-            canvas.drawCircle(365f, 190f, 150f, p)
+            canvas.drawCircle(650f, 260f, 270f, p)
             p.shader = null
-            p.color = 0xFFE2F4FF.toInt()
-            canvas.drawCircle(365f, 190f, 34f, p)
-
-            p.color = 0x88BDEBFF.toInt()
-            val stars = arrayOf(
-                48f to 90f, 112f to 165f, 220f to 75f, 300f to 110f,
-                455f to 85f, 65f to 310f, 175f to 260f, 425f to 330f,
-                275f to 390f, 490f to 245f, 130f to 430f
-            )
-            stars.forEachIndexed { index, point ->
-                canvas.drawCircle(point.first, point.second, if (index % 3 == 0) 2.4f else 1.4f, p)
-            }
-
-            val far = Path().apply {
-                moveTo(0f, 600f); lineTo(105f, 390f); lineTo(190f, 520f)
-                lineTo(300f, 345f); lineTo(512f, 610f); lineTo(512f, 1024f)
-                lineTo(0f, 1024f); close()
-            }
-            p.color = 0xFF142A40.toInt()
-            canvas.drawPath(far, p)
-
-            val near = Path().apply {
-                moveTo(0f, 720f); lineTo(115f, 555f); lineTo(225f, 700f)
-                lineTo(365f, 500f); lineTo(512f, 680f); lineTo(512f, 1024f)
-                lineTo(0f, 1024f); close()
-            }
-            p.shader = android.graphics.LinearGradient(0f, 520f, 0f, 1024f,
-                intArrayOf(0xFF0C2035.toInt(), 0xFF06101F.toInt()), null, Shader.TileMode.CLAMP)
-            canvas.drawPath(near, p)
+            p.color = 0xFFB7E9FF.toInt()
+            canvas.drawCircle(650f, 260f, 142f, p)
+            p.shader = RadialGradient(610f, 220f, 155f,
+                intArrayOf(0xFFDAF6FF.toInt(), 0xFF4A9ACB.toInt(), 0xFF12385C.toInt()),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawCircle(650f, 260f, 140f, p)
             p.shader = null
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 9f
+            p.color = 0x8879DFFF.toInt()
+            canvas.drawOval(RectF(455f, 225f, 850f, 355f), p)
+            p.style = Paint.Style.FILL
 
-            // Subtle cyan horizon to echo the ARIAN X blue/silver interface.
-            p.color = 0x553CCFFF
-            p.strokeWidth = 2f
-            canvas.drawLine(0f, 740f, width.toFloat(), 740f, p)
+            // Aurora ribbons.
+            p.style = Paint.Style.STROKE
+            p.strokeCap = Paint.Cap.ROUND
+            p.strokeWidth = 34f
+            p.shader = android.graphics.LinearGradient(0f, 360f, width.toFloat(), 620f,
+                intArrayOf(0x0037D8FF, 0x6637D8FF, 0x223A82FF, 0x0037D8FF),
+                null, Shader.TileMode.CLAMP)
+            val aurora = Path().apply {
+                moveTo(-40f, 470f); cubicTo(190f, 270f, 330f, 610f, 590f, 390f)
+                cubicTo(710f, 300f, 790f, 440f, 960f, 340f)
+            }
+            canvas.drawPath(aurora, p)
+            p.shader = null
+            p.strokeWidth = 11f
+            p.color = 0x5538CFFF
+            canvas.drawPath(aurora, p)
+            p.style = Paint.Style.FILL
+
+            // Stars: deterministic placement keeps the wallpaper stable between launches.
+            for (i in 0 until 150) {
+                val x = ((i * 197 + 31) % width).toFloat()
+                val y = ((i * 313 + 47) % 1060).toFloat()
+                val radius = if (i % 13 == 0) 3.2f else if (i % 4 == 0) 2f else 1.15f
+                p.color = if (i % 5 == 0) 0xCCBDEBFF.toInt() else 0x7787CFFF
+                canvas.drawCircle(x, y, radius, p)
+            }
+
+            // Distant mountain silhouettes.
+            fun ridge(points: FloatArray, color: Int) {
+                val path = Path().apply {
+                    moveTo(0f, points[0])
+                    var i = 1
+                    while (i < points.size) {
+                        lineTo(points[i], points[i + 1])
+                        i += 2
+                    }
+                    lineTo(width.toFloat(), height.toFloat())
+                    lineTo(0f, height.toFloat())
+                    close()
+                }
+                p.color = color
+                canvas.drawPath(path, p)
+            }
+            ridge(floatArrayOf(690f, 0f, 500f, 95f, 640f, 170f, 450f, 270f, 690f, 400f, 560f, 560f, 740f, 700f),
+                0xFF102B47.toInt())
+            ridge(floatArrayOf(820f, 0f, 650f, 150f, 800f, 260f, 650f, 390f, 860f, 540f, 720f, 650f, 900f, 800f),
+                0xFF071A31.toInt())
+
+            // Snow highlights on the ridges.
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 5f
+            p.strokeCap = Paint.Cap.ROUND
+            p.color = 0x668BDFFF
+            val snow = Path().apply {
+                moveTo(0f, 690f); lineTo(95f, 545f); lineTo(165f, 620f)
+                moveTo(260f, 720f); lineTo(410f, 470f); lineTo(515f, 615f)
+                moveTo(520f, 650f); lineTo(650f, 435f); lineTo(745f, 560f)
+            }
+            canvas.drawPath(snow, p)
+            p.style = Paint.Style.FILL
+
+            // Distant glowing city at the waterline.
+            p.color = 0xFF071629.toInt()
+            canvas.drawRect(0f, 1190f, width.toFloat(), 1450f, p)
+            for (i in 0 until 32) {
+                val x = (i * 31f) % width
+                val w = 12f + (i % 4) * 7f
+                val h = 70f + ((i * 47) % 150)
+                p.color = if (i % 3 == 0) 0xFF0D3151.toInt() else 0xFF091F38.toInt()
+                canvas.drawRoundRect(RectF(x, 1370f - h, x + w, 1370f), 4f, 4f, p)
+                p.color = if (i % 4 == 0) 0xFF55DFFF.toInt() else 0x8875BFEA.toInt()
+                for (row in 0 until (h / 24).toInt().coerceAtLeast(1)) {
+                    canvas.drawRect(x + 4f, 1380f - h + row * 22f, x + 7f, 1387f - h + row * 22f, p)
+                }
+            }
+
+            // Waterfall and lake reflections.
+            p.shader = android.graphics.LinearGradient(0f, 1370f, 0f, height.toFloat(),
+                intArrayOf(0xFF0A2D4B.toInt(), 0xFF061A30.toInt(), 0xFF020A16.toInt()),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 1370f, width.toFloat(), height.toFloat(), p)
+            p.shader = null
+            p.shader = RadialGradient(450f, 1450f, 420f,
+                intArrayOf(0x6631CFFF, 0x2231CFFF, 0x0031CFFF),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawOval(RectF(20f, 1330f, 880f, 1960f), p)
+            p.shader = null
+            p.style = Paint.Style.STROKE
+            p.strokeCap = Paint.Cap.ROUND
+            for (i in 0 until 44) {
+                val x = (i * 83 % width).toFloat()
+                val y = 1420f + (i % 8) * 66f
+                p.strokeWidth = if (i % 7 == 0) 5f else 2f
+                p.color = if (i % 5 == 0) 0x9958DFFF.toInt() else 0x4478BFEA
+                canvas.drawLine(x, y, x + 20f + (i % 6) * 13f, y + 2f, p)
+            }
+            p.style = Paint.Style.FILL
+
+            // Pink luminous trees frame the lower corners.
+            for (side in 0..1) {
+                val baseX = if (side == 0) 48f else 850f
+                p.color = 0xFF17283B.toInt()
+                p.strokeWidth = 13f
+                p.style = Paint.Style.STROKE
+                canvas.drawLine(baseX, 1530f, baseX + if (side == 0) 55f else -55f, 1260f, p)
+                p.style = Paint.Style.FILL
+                for (j in 0 until 38) {
+                    val dx = ((j * 37) % 180 - 90).toFloat()
+                    val dy = ((j * 53) % 210 - 100).toFloat()
+                    val radius = 8f + (j % 4) * 2f
+                    p.color = if (j % 3 == 0) 0xCCFF9BCF.toInt() else 0xAAE86EAE.toInt()
+                    canvas.drawCircle(baseX + dx, 1310f + dy, radius, p)
+                }
+            }
+
+            // Vignette keeps app icons readable while leaving the art visible.
+            p.shader = RadialGradient(width / 2f, height / 2f, height * 0.78f,
+                intArrayOf(0x00000000, 0x22010A18, 0x99010814.toInt()),
+                floatArrayOf(0.35f, 0.78f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
+            p.shader = null
             return bitmap
         }
     }
