@@ -272,7 +272,7 @@ class MainActivity : Activity() {
             }
         }
         appPager.addView(appList, FrameLayout.LayoutParams(-2, -2))
-        drawer.addView(appPager, LinearLayout.LayoutParams(-1, 640))
+        drawer.addView(appPager, LinearLayout.LayoutParams(-1, -2))
         pageIndicator = TextView(this).apply {
             text = "صفحه ۱"
             textSize = 11f
@@ -368,7 +368,7 @@ class MainActivity : Activity() {
             })
         }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 6, 0, 16) })
         toolsBody.addView(sectionTitle("اتصال و دسترسی"))
-        val toolGrid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
+        val toolGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val toolItems = listOf(
             Triple("⌘", "مرکز کنترل", "شبکه، صدا و نمایشگر"),
             Triple("⚙", "تنظیمات لانچر", "شخصی‌سازی محیط"),
@@ -377,23 +377,27 @@ class MainActivity : Activity() {
             Triple("⌁", "V2Box", "اتصال امن"),
             Triple("✎", "یادداشت", "یادداشت‌های سریع")
         )
-        toolItems.forEach { (glyph, label, subtitle) ->
-            val action: () -> Unit = {
-                when (label) {
-                    "مرکز کنترل" -> showControlCenter()
-                    "تنظیمات لانچر" -> showLauncherSettings()
-                    "دوربین" -> launchAction("android.media.action.IMAGE_CAPTURE")
-                    "تقویم" -> openApp("calendar")
-                    "V2Box" -> openApp("v2box")
-                    else -> openApp("keep")
+        toolItems.chunked(2).forEach { pair ->
+            val toolRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { (glyph, label, subtitle) ->
+                val action: () -> Unit = {
+                    when (label) {
+                        "مرکز کنترل" -> showControlCenter()
+                        "تنظیمات لانچر" -> showLauncherSettings()
+                        "دوربین" -> launchAction("android.media.action.IMAGE_CAPTURE")
+                        "تقویم" -> openApp("calendar")
+                        "V2Box" -> openApp("v2box")
+                        else -> openApp("keep")
+                    }
                 }
+                toolRow.addView(dashboardTile(glyph, label, subtitle, action),
+                    LinearLayout.LayoutParams(0, 112, 1f).apply {
+                        setMargins(5, 5, 5, 5)
+                    })
             }
-            toolGrid.addView(dashboardTile(glyph, label, subtitle, action),
-                GridLayout.LayoutParams().apply {
-                    width = pageWidth / 2 - 26
-                    height = 112
-                    setMargins(4, 5, 4, 5)
-                })
+            if (pair.size == 1) toolRow.addView(View(this),
+                LinearLayout.LayoutParams(0, 112, 1f).apply { setMargins(5, 5, 5, 5) })
+            toolGrid.addView(toolRow, LinearLayout.LayoutParams(-1, -2))
         }
         toolsBody.addView(toolGrid)
         toolsBody.addView(sectionTitle("وضعیت دستگاه"))
@@ -419,9 +423,10 @@ class MainActivity : Activity() {
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 8, 0, 10) })
         toolsBody.addView(TextView(this).apply {
-            text = "برای جابه‌جایی میان خانه، برنامه‌ها و ابزارها صفحه را افقی بکش."
-            textSize = 11f; setTextColor(0xFF91B7D0.toInt())
-            gravity = Gravity.CENTER; setPadding(8, 14, 8, 18)
+            text = "NEXUS NAVIGATION  •  خانه / برنامه‌ها / ابزارها"
+            textSize = 9f; letterSpacing = 0.08f
+            setTextColor(0xFF91B7D0.toInt())
+            gravity = Gravity.CENTER; setPadding(8, 16, 8, 18)
         })
         pageStrip.addView(toolsScroll, LinearLayout.LayoutParams(pageWidth, -1))
         mainPager.addView(pageStrip, FrameLayout.LayoutParams(-2, -1))
