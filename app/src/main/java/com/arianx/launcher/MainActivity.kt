@@ -796,7 +796,7 @@ class MainActivity : Activity() {
                     app.packageName.contains(key, true) || app.label.contains(key, true)
                 }
                 if (index < 0) 99 else index
-            }.take(8)
+            }.take(12)
         }
         renderGrid(favoritesList, homeApps, true)
         if (homeApps.isEmpty()) {
@@ -830,10 +830,14 @@ class MainActivity : Activity() {
         } else 0
         container.removeAllViews()
         if (compact) {
-            items.chunked(2).forEach { pair ->
+            items.chunked(4).forEach { group ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(4, 5, 4, 5) }) }
-                repeat(2 - pair.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 104, 1f)) }
+                group.forEach { app ->
+                    row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 142, 1f).apply {
+                        setMargins(3, 5, 3, 5)
+                    })
+                }
+                repeat(4 - group.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 142, 1f)) }
                 container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             return
@@ -881,6 +885,47 @@ class MainActivity : Activity() {
     }
 
     private fun appGridTile(app: AppEntry, compact: Boolean): View {
+        if (compact) {
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(7, 9, 7, 7)
+                background = premiumGlass(24f, 3)
+                elevation = 16f
+                clipToOutline = true
+                isClickable = true
+                isFocusable = true
+            }
+            tile.addView(ImageView(this).apply {
+                setImageDrawable(cachedIcon(app.packageName))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                background = iconHaloSurface()
+                setPadding(8, 8, 8, 8)
+                elevation = 8f
+            }, LinearLayout.LayoutParams(66, 66).apply { setMargins(0, 1, 0, 7) })
+            tile.addView(TextView(this).apply {
+                text = app.label
+                textSize = 11.5f
+                setTextColor(silver)
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(-1, 0, 1f))
+            tile.addView(TextView(this).apply {
+                text = if (favorites.contains(app.packageName)) "★" else "✦"
+                textSize = 13f
+                setTextColor(cyan)
+                gravity = Gravity.CENTER
+                setOnClickListener { toggleFavorite(app.packageName); renderApps() }
+            }, LinearLayout.LayoutParams(-1, 18))
+            tile.setOnClickListener {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+            }
+            tile.setOnLongClickListener { showAppActions(app); true }
+            return tile
+        }
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -897,12 +942,12 @@ class MainActivity : Activity() {
             background = rounded(0x552A7199, 18)
             setPadding(5, 5, 5, 5)
             elevation = 9f
-        }, LinearLayout.LayoutParams(if (compact) 74 else 86, if (compact) 74 else 86))
+        }, LinearLayout.LayoutParams(86, 86))
         tile.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             addView(TextView(this@MainActivity).apply {
-                text = app.label; textSize = if (compact) 12f else 13.5f
+                text = app.label; textSize = 13.5f
                 setTextColor(silver); typeface = Typeface.DEFAULT_BOLD
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
@@ -924,10 +969,7 @@ class MainActivity : Activity() {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
         }
-        tile.setOnLongClickListener {
-            showAppActions(app)
-            true
-        }
+        tile.setOnLongClickListener { showAppActions(app); true }
         return tile
     }
 
