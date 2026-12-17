@@ -155,7 +155,7 @@ class MainActivity : Activity() {
                     event.action == android.view.MotionEvent.ACTION_CANCEL) {
                     post {
                         val pageWidth = width.coerceAtLeast(1)
-                        val page = ((scrollX + pageWidth / 2f) / pageWidth).toInt().coerceIn(0, 2)
+                        val page = ((scrollX + pageWidth / 2f) / pageWidth).toInt().coerceIn(0, 3)
                         smoothScrollTo(page * pageWidth, 0)
                     }
                 }
@@ -638,6 +638,14 @@ class MainActivity : Activity() {
         }
         pageStrip.addView(toolsScroll, LinearLayout.LayoutParams(dp(360), -1))
 
+        // PAGE 4 — PURE CHARACTER HOME: no cards, labels, widgets or controls.
+        val jokerHomePage = FrameLayout(this).apply {
+            setBackgroundColor(Color.rgb(5, 3, 9))
+            addView(JokerFamilyPortraitView(this@MainActivity, immersive = true),
+                FrameLayout.LayoutParams(-1, -1))
+        }
+        pageStrip.addView(jokerHomePage, LinearLayout.LayoutParams(dp(360), -1))
+
         mainPager.addView(pageStrip, FrameLayout.LayoutParams(-2, -1))
         root.addView(mainPager, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -678,18 +686,19 @@ class MainActivity : Activity() {
         })
 
         val mainPageLabel = TextView(this).apply {
-            text = "خانه  •  صفحه ۱ از ۳"
+            text = "خانه  •  صفحه ۱ از ۴"
             textSize = 9f
             gravity = Gravity.CENTER
             setTextColor(cyan)
             setPadding(0, dp(5), 0, dp(2))
         }
         mainPager.setOnScrollChangeListener { _, x, _, _, _ ->
-            val page = (x / mainPager.width.coerceAtLeast(1)).coerceIn(0, 2)
+            val page = (x / mainPager.width.coerceAtLeast(1)).coerceIn(0, 3)
             mainPageLabel.text = when (page) {
-                0 -> "خانه  •  صفحه ۱ از ۳"
-                1 -> "برنامه‌ها  •  صفحه ۲ از ۳"
-                else -> "فرماندهی  •  صفحه ۳ از ۳"
+                0 -> "خانه  •  صفحه ۱ از ۴"
+                1 -> "برنامه‌ها  •  صفحه ۲ از ۴"
+                2 -> "فرماندهی  •  صفحه ۳ از ۴"
+                else -> "خانه جوکر  •  صفحه ۴ از ۴"
             }
         }
         root.addView(mainPageLabel)
@@ -883,51 +892,29 @@ class MainActivity : Activity() {
             elevation = px(12).toFloat()
             clipToOutline = true
         }
+        // Balanced 2x2 portraits; the heading no longer covers their faces.
         panel.addView(JokerFamilyPortraitView(this), FrameLayout.LayoutParams(-1, -1))
-        val labels = LinearLayout(this).apply {
+        val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.RIGHT
-            setPadding(px(13), px(12), px(13), px(10))
+            setPadding(px(12), px(9), px(12), 0)
             addView(TextView(this@MainActivity).apply {
                 text = "JOKER CAST  /  FOUR CHARACTERS"
-                textSize = 8f
-                letterSpacing = 0.18f
+                textSize = 7f
+                letterSpacing = 0.14f
                 typeface = Typeface.create("sans-serif-bold", Typeface.NORMAL)
-                setTextColor(0xFFFFB8C6.toInt())
+                setTextColor(0xFFFFD1DA.toInt())
             })
             addView(TextView(this@MainActivity).apply {
                 text = "چهار چهره‌ی آرین"
-                textSize = 17f
+                textSize = 14f
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
                 setTextColor(Color.WHITE)
-                setShadowLayer(9f, 0f, 0f, 0xFFFF315B.toInt())
-                setPadding(0, px(4), 0, 0)
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = "چهار شخصیت اختصاصی  •  نسخه جوکر"
-                textSize = 9f
-                setTextColor(0xFFFFD9E1.toInt())
+                setShadowLayer(7f, 0f, 0f, 0xFFFF315B.toInt())
                 setPadding(0, px(2), 0, 0)
             })
-            val status = TextView(this@MainActivity).apply {
-                text = "●  ALL CHARACTERS ONLINE"
-                textSize = 8f
-                letterSpacing = 0.1f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(0xFF75F0C4.toInt())
-                setPadding(0, px(9), 0, 0)
-            }
-            addView(status)
         }
-        panel.addView(labels, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.RIGHT))
-        val footer = TextView(this).apply {
-            text = "JOKER FAMILY     •     4 CHARACTERS"
-            textSize = 7f
-            letterSpacing = 0.13f
-            setTextColor(0xFFD9A2B0.toInt())
-            setPadding(px(12), 0, px(12), px(9))
-        }
-        panel.addView(footer, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.LEFT))
+        panel.addView(heading, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.RIGHT))
         return panel
     }
 
