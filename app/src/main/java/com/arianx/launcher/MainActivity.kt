@@ -591,9 +591,9 @@ class MainActivity : Activity() {
         storageStatusText = TextView(this).apply {
             text = "--"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
         }
-        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(3, 2, 3, 2) })
-        row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(3, 2, 3, 2) })
-        row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, 148, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, 148, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, 148, 1f).apply { setMargins(3, 2, 3, 2) })
         refreshSystemTelemetry()
         return row
     }
@@ -728,16 +728,20 @@ class MainActivity : Activity() {
 
     private fun premiumTileSurface(): Drawable {
         val edge = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF9CEBFF.toInt(), 0xFF286E9B.toInt(), 0xFF07172B.toInt())).apply {
-            cornerRadius = 22f
-            setStroke(2, 0xFF77DFFF.toInt())
+            intArrayOf(0xFFE0FAFF.toInt(), 0xFF4A9CC5.toInt(), 0xFF0A2540.toInt())).apply {
+            cornerRadius = 25f
+            setStroke(2, 0xFF9BEAFF.toInt())
         }
         val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xCC397CA7.toInt(), 0xCC163B5B.toInt(), 0xF006172B.toInt())).apply {
-            cornerRadius = 19f
+            intArrayOf(0xDD5797BD.toInt(), 0xCC1D4B70.toInt(), 0xF0051428.toInt())).apply {
+            cornerRadius = 22f
+            setStroke(1, 0x667CE6FF)
         }
-        return android.graphics.drawable.LayerDrawable(arrayOf(edge, glass)).apply {
+        val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x447FF0FF, 0x0038CFFF, 0x0038CFFF)).apply { cornerRadius = 22f }
+        return android.graphics.drawable.LayerDrawable(arrayOf(edge, glass, sheen)).apply {
             setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
         }
     }
 
@@ -757,12 +761,22 @@ class MainActivity : Activity() {
         setStroke(1, 0x9979DFFF.toInt())
     }
 
-    private fun dashboardHero() = GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        intArrayOf(0xFF397EAA.toInt(), 0xFF123957.toInt(), 0xFF06162B.toInt())
-    ).apply {
-        cornerRadius = 26f
-        setStroke(2, 0xFF7DE6FF.toInt())
+    private fun dashboardHero(): Drawable {
+        val edge = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFFE0FAFF.toInt(), 0xFF3B8EBB.toInt(), 0xFF06182D.toInt())).apply {
+            cornerRadius = 28f
+            setStroke(2, 0xFF9BEAFF.toInt())
+        }
+        val glass = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xE94E91B9.toInt(), 0xD91B4B70.toInt(), 0xF0051428.toInt())).apply {
+            cornerRadius = 25f
+        }
+        val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x557CEBFF, 0x0038CFFF, 0x0038CFFF)).apply { cornerRadius = 25f }
+        return android.graphics.drawable.LayerDrawable(arrayOf(edge, glass, sheen)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
+        }
     }
 
     private fun renderApps() {
@@ -1082,17 +1096,20 @@ class MainActivity : Activity() {
 
     private fun premiumCard(): Drawable {
         val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF9CDFFF.toInt(), 0xFF236A9E.toInt(), 0xFF07182D.toInt())).apply {
-            cornerRadius = 30f
-            setStroke(2, 0xFF8BE8FF.toInt())
+            intArrayOf(0xFFE4FAFF.toInt(), 0xFF398BB8.toInt(), 0xFF06172C.toInt())).apply {
+            cornerRadius = 31f
+            setStroke(2, 0xFF9BEAFF.toInt())
         }
         val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xAA6FB4E0.toInt(), 0x99284F78.toInt(), 0xEE06162B.toInt())).apply {
-            cornerRadius = 27f
+            intArrayOf(0xC978B7DD.toInt(), 0xA936648A.toInt(), 0xF006162C.toInt())).apply {
+            cornerRadius = 28f
             setStroke(1, 0x667CE6FF)
         }
-        return android.graphics.drawable.LayerDrawable(arrayOf(outer, glass)).apply {
+        val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x447FF0FF, 0x0038CFFF, 0x0038CFFF)).apply { cornerRadius = 28f }
+        return android.graphics.drawable.LayerDrawable(arrayOf(outer, glass, sheen)).apply {
             setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
         }
     }
 
@@ -1124,8 +1141,8 @@ class MainActivity : Activity() {
             cornerRadius = radius.toFloat(); setStroke(2, cyan)
         }
         val normal = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.rgb(94, 132, 166), Color.rgb(29, 61, 91), Color.rgb(5, 17, 33))).apply {
-            cornerRadius = radius.toFloat(); setStroke(2, Color.rgb(94, 190, 235))
+            intArrayOf(0xFF8FDDF8.toInt(), 0xFF315F83.toInt(), 0xFF07172C.toInt())).apply {
+            cornerRadius = radius.toFloat(); setStroke(2, Color.rgb(112, 221, 255))
         }
         states.addState(intArrayOf(android.R.attr.state_pressed), pressed)
         states.addState(intArrayOf(), normal)
