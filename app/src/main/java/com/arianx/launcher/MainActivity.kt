@@ -727,31 +727,32 @@ class MainActivity : Activity() {
     }
 
     /** Shared lightweight titanium-glass material; gradients and strokes only. */
+    /** Deep titanium glass with a brushed-metal rim, dark translucent core and cyan edge light. */
     private fun premiumGlass(radius: Float, variant: Int = 0): Drawable {
-        val palette = when (variant) {
-            1 -> intArrayOf(0xFFE7FBFF.toInt(), 0xFF4A9BC4.toInt(), 0xFF07182D.toInt())
-            2 -> intArrayOf(0xFFBDEEFF.toInt(), 0xFF398EB8.toInt(), 0xFF06172C.toInt())
-            3 -> intArrayOf(0xFFD8F8FF.toInt(), 0xFF397FA8.toInt(), 0xFF071A31.toInt())
-            4 -> intArrayOf(0xFF4B86A8.toInt(), 0xFF173B5A.toInt(), 0xFF07172B.toInt())
-            5 -> intArrayOf(0xFFE5FAFF.toInt(), 0xFF3D8CB7.toInt(), 0xFF06172B.toInt())
-            6 -> intArrayOf(0xFFC5F2FF.toInt(), 0xFF2878A8.toInt(), 0xFF041426.toInt())
+        val rim = when (variant) {
+            1 -> intArrayOf(0xFFE9FAFF.toInt(), 0xFF5AB5D8.toInt(), 0xFF102E48.toInt())
+            2 -> intArrayOf(0xFFBDEEFF.toInt(), 0xFF347FAD.toInt(), 0xFF081C32.toInt())
+            3 -> intArrayOf(0xFFD8F8FF.toInt(), 0xFF3B8EBA.toInt(), 0xFF06172B.toInt())
+            4 -> intArrayOf(0xFF8AC9E5.toInt(), 0xFF245573.toInt(), 0xFF061526.toInt())
+            5 -> intArrayOf(0xFFE1F8FF.toInt(), 0xFF4A9FC4.toInt(), 0xFF07182D.toInt())
+            6 -> intArrayOf(0xFFBDEEFF.toInt(), 0xFF2479A8.toInt(), 0xFF041426.toInt())
             else -> intArrayOf(0xFF9CDCF3.toInt(), 0xFF245A7D.toInt(), 0xFF06172B.toInt())
         }
-        val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR, palette).apply {
+        val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR, rim).apply {
             cornerRadius = radius
-            setStroke(2, 0xFF8FE8FF.toInt())
+            setStroke(2, 0xFF8FEAFF.toInt())
         }
         val inner = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xE95A9FC4.toInt(), 0xD9235276.toInt(), 0xF006172D.toInt())).apply {
+            intArrayOf(0xE82B5D7A.toInt(), 0xE9112D48.toInt(), 0xF0051426.toInt())).apply {
             cornerRadius = (radius - 3f).coerceAtLeast(4f)
-            setStroke(1, 0x667CE6FF)
+            setStroke(1, 0x777CE6FF)
         }
         val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0x557CEBFF, 0x1A55CFFF, 0x00000000)).apply {
+            intArrayOf(0x557CEBFF, 0x2255CFFF, 0x00000000)).apply {
             cornerRadius = (radius - 5f).coerceAtLeast(3f)
         }
         val lowerEdge = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(0x5538CFFF, 0x0038CFFF)).apply {
+            intArrayOf(0x6638CFFF, 0x0038CFFF)).apply {
             cornerRadius = (radius - 5f).coerceAtLeast(3f)
         }
         return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner, sheen, lowerEdge)).apply {
@@ -889,9 +890,9 @@ class MainActivity : Activity() {
             val tile = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(7, 9, 7, 7)
-                background = premiumGlass(24f, 3)
-                elevation = 16f
+                setPadding(7, 8, 7, 7)
+                background = premiumGlass(22f, 6)
+                elevation = 18f
                 clipToOutline = true
                 isClickable = true
                 isFocusable = true
@@ -902,7 +903,7 @@ class MainActivity : Activity() {
                 background = iconHaloSurface()
                 setPadding(8, 8, 8, 8)
                 elevation = 8f
-            }, LinearLayout.LayoutParams(66, 66).apply { setMargins(0, 1, 0, 7) })
+            }, LinearLayout.LayoutParams(62, 62).apply { setMargins(0, 1, 0, 7) })
             tile.addView(TextView(this).apply {
                 text = app.label
                 textSize = 11.5f
@@ -1370,9 +1371,9 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
         canvas.restoreToCount(save)
         paint.shader = null
         paint.color = when (variant) {
-            1 -> 0x65081A2C.toInt()
-            2 -> 0x70061426.toInt()
-            else -> 0x52061426.toInt()
+            1 -> 0x42081A2C.toInt()
+            2 -> 0x50061426.toInt()
+            else -> 0x39061426.toInt()
         }
         canvas.drawRect(b, paint)
         paint.shader = android.graphics.LinearGradient(
@@ -1399,7 +1400,15 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
                 cachedWallpaper?.let { return it }
                 // Never let an optional wallpaper asset prevent the launcher from opening.
                 // Draw a crisp high-resolution wallpaper locally: no network, no decoding stutter.
-                val bitmap = createPremiumWallpaper()
+                // Decode the bundled cinematic alpine photograph locally (no network or startup wait).
+                val bitmap = try {
+                    val encoded = context.assets.open("arian_wallpaper.b64")
+                        .bufferedReader().use { it.readText() }
+                    val bytes = Base64.decode(encoded, Base64.DEFAULT)
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: createPremiumWallpaper()
+                } catch (_: Exception) {
+                    createPremiumWallpaper()
+                }
                 cachedWallpaper = bitmap
                 return bitmap
             }
