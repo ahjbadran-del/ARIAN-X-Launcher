@@ -205,7 +205,7 @@ class MainActivity : Activity() {
                 setPadding(0, dp(3), 0, 0)
             })
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        brandHeader.addView(NexusOrbView(this), LinearLayout.LayoutParams(dp(54), dp(54)).apply {
+        brandHeader.addView(JokerCoreView(this), LinearLayout.LayoutParams(dp(54), dp(54)).apply {
             setMargins(dp(4), 0, dp(7), 0)
         })
         brandHeader.addView(TextView(this).apply {
@@ -883,7 +883,7 @@ class MainActivity : Activity() {
             elevation = px(12).toFloat()
             clipToOutline = true
         }
-        panel.addView(NexusRadarView(this), FrameLayout.LayoutParams(-1, -1))
+        panel.addView(JokerFamilyPortraitView(this), FrameLayout.LayoutParams(-1, -1))
         val labels = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.RIGHT
