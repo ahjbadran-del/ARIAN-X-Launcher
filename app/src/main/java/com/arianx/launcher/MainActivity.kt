@@ -307,7 +307,10 @@ class MainActivity : Activity() {
         })
         hero.addView(heroContent, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         homeBody.addView(hero, LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(0, dp(3), 0, dp(11))
+            setMargins(0, dp(3), 0, dp(9))
+        })
+        homeBody.addView(buildNexusRadarPanel(), LinearLayout.LayoutParams(-1, dp(218)).apply {
+            setMargins(0, 0, 0, dp(12))
         })
 
         // Fast launch rail — compact, horizontal and visually separate from the main grid.
@@ -869,6 +872,60 @@ class MainActivity : Activity() {
         stateListAnimator = null
         layoutParams = LinearLayout.LayoutParams(0, 48, 1f).apply { setMargins(3, 4, 3, 5) }
         setOnClickListener { action() }
+    }
+
+    private fun buildNexusRadarPanel(): View {
+        val panel = FrameLayout(this).apply {
+            background = premiumGlass(28f, 4)
+            elevation = dp(12).toFloat()
+            clipToOutline = true
+        }
+        panel.addView(NexusRadarView(this), FrameLayout.LayoutParams(-1, -1))
+        val labels = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.RIGHT
+            setPadding(dp(13), dp(12), dp(13), dp(10))
+            addView(TextView(this@MainActivity).apply {
+                text = "NEXUS  /  LIVE SCAN"
+                textSize = 8f
+                letterSpacing = 0.18f
+                typeface = Typeface.create("sans-serif-bold", Typeface.NORMAL)
+                setTextColor(0xFF8DEBFF.toInt())
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "هسته مرکزی آرین"
+                textSize = 17f
+                typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                setTextColor(Color.WHITE)
+                setShadowLayer(9f, 0f, 0f, 0xFF28C8FF.toInt())
+                setPadding(0, dp(4), 0, 0)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "پایش زنده  •  رابط فرماندهی"
+                textSize = 9f
+                setTextColor(0xFFBDEEFF.toInt())
+                setPadding(0, dp(2), 0, 0)
+            })
+            val status = TextView(this@MainActivity).apply {
+                text = "●  CORE ONLINE"
+                textSize = 8f
+                letterSpacing = 0.1f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(0xFF75F0C4.toInt())
+                setPadding(0, dp(9), 0, 0)
+            }
+            addView(status)
+        }
+        panel.addView(labels, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.RIGHT))
+        val footer = TextView(this).apply {
+            text = "SYSTEM MATRIX     •     360°"
+            textSize = 7f
+            letterSpacing = 0.13f
+            setTextColor(0xFF8CCDE7.toInt())
+            setPadding(dp(12), 0, dp(12), dp(9))
+        }
+        panel.addView(footer, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.LEFT))
+        return panel
     }
 
     private fun dashboardTile(glyph: String, label: String, subtitle: String, action: () -> Unit): View {
@@ -1568,6 +1625,89 @@ private class NestedHorizontalScrollView(context: android.content.Context) : Hor
             }
         }
         return super.onInterceptTouchEvent(ev)
+    }
+}
+
+/** Animated 360-degree command radar: concentric titanium rings, sweep beam and orbiting nodes. */
+private class NexusRadarView(context: android.content.Context) : View(context) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
+    private val arc = RectF()
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val density = resources.displayMetrics.density
+        val cx = width * 0.31f
+        val cy = height * 0.57f
+        val radius = minOf(width * 0.27f, height * 0.43f)
+        val now = System.currentTimeMillis()
+        val rotation = (now % 9000L) / 9000f * 360f
+
+        paint.style = Paint.Style.FILL
+        paint.shader = RadialGradient(cx, cy, radius * 1.55f,
+            intArrayOf(0x5538DFFF, 0x2238BFFF, 0x0038BFFF), null, Shader.TileMode.CLAMP)
+        canvas.drawCircle(cx, cy, radius * 1.55f, paint)
+        paint.shader = null
+
+        paint.style = Paint.Style.STROKE
+        for (i in 1..4) {
+            paint.strokeWidth = if (i == 4) 2.2f * density else 0.8f * density
+            paint.color = if (i == 4) 0xAA9CEBFF.toInt() else 0x5577D8F4
+            canvas.drawCircle(cx, cy, radius * i / 4f, paint)
+        }
+        paint.strokeWidth = 0.8f * density
+        paint.color = 0x5579DDF7
+        canvas.drawLine(cx - radius, cy, cx + radius, cy, paint)
+        canvas.drawLine(cx, cy - radius, cx, cy + radius, paint)
+        canvas.drawLine(cx - radius * 0.71f, cy - radius * 0.71f,
+            cx + radius * 0.71f, cy + radius * 0.71f, paint)
+        canvas.drawLine(cx - radius * 0.71f, cy + radius * 0.71f,
+            cx + radius * 0.71f, cy - radius * 0.71f, paint)
+
+        arc.set(cx - radius, cy - radius, cx + radius, cy + radius)
+        paint.style = Paint.Style.FILL
+        paint.shader = SweepGradient(cx, cy,
+            intArrayOf(0x0039DFFF, 0x2239DFFF, 0xAA39DFFF, 0x0039DFFF),
+            floatArrayOf(0f, 0.72f, 0.96f, 1f))
+        canvas.save()
+        canvas.rotate(rotation, cx, cy)
+        canvas.drawArc(arc, 0f, 360f, true, paint)
+        canvas.restore()
+        paint.shader = null
+
+        val nodes = listOf(18f to 0.72f, 142f to 0.48f, 224f to 0.83f, 302f to 0.61f)
+        nodes.forEachIndexed { index, node ->
+            val angle = Math.toRadians((node.first + rotation * (if (index % 2 == 0) 0.18f else -0.12f)).toDouble())
+            val nr = radius * node.second
+            val x = cx + kotlin.math.cos(angle).toFloat() * nr
+            val y = cy + kotlin.math.sin(angle).toFloat() * nr
+            paint.style = Paint.Style.FILL
+            paint.color = 0xFF8AF2FF.toInt()
+            paint.setShadowLayer(10f * density, 0f, 0f, 0xFF2BCFFF.toInt())
+            canvas.drawCircle(x, y, (3.2f + (index % 2) * 1.3f) * density, paint)
+            paint.clearShadowLayer()
+        }
+
+        paint.style = Paint.Style.FILL
+        paint.shader = RadialGradient(cx, cy, radius * 0.28f,
+            intArrayOf(0xFFE9FFFF.toInt(), 0xFF43DFFF.toInt(), 0xFF0B3C65.toInt()),
+            null, Shader.TileMode.CLAMP)
+        canvas.drawCircle(cx, cy, radius * 0.24f, paint)
+        paint.shader = null
+        paint.color = Color.WHITE
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+        paint.textSize = radius * 0.16f
+        canvas.drawText("NX", cx, cy + radius * 0.055f, paint)
+
+        paint.textAlign = Paint.Align.LEFT
+        paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        paint.textSize = 8f * density
+        paint.color = 0xFF79DDF7.toInt()
+        canvas.drawText("SIGNAL  98.7%", width * 0.57f, height * 0.67f, paint)
+        canvas.drawText("NODES   04 / 04", width * 0.57f, height * 0.77f, paint)
+        paint.color = 0xFFB9EFFF.toInt()
+        canvas.drawText("SECURE LINK", width * 0.57f, height * 0.87f, paint)
+        postInvalidateDelayed(42L)
     }
 }
 
