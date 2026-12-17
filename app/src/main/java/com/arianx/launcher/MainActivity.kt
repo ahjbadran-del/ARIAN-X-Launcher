@@ -641,7 +641,7 @@ class MainActivity : Activity() {
         // PAGE 4 — PURE CHARACTER HOME: no cards, labels, widgets or controls.
         val jokerHomePage = FrameLayout(this).apply {
             setBackgroundColor(Color.rgb(5, 3, 9))
-            addView(JokerFamilyPortraitView(this@MainActivity, immersive = true),
+            addView(JokerInteractiveFamilyView(this@MainActivity),
                 FrameLayout.LayoutParams(-1, -1))
         }
         pageStrip.addView(jokerHomePage, LinearLayout.LayoutParams(dp(360), -1))
