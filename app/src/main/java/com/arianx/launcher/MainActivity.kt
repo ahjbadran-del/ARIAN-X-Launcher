@@ -192,7 +192,7 @@ class MainActivity : Activity() {
                 setShadowLayer(18f, 0f, dp(2).toFloat(), 0xFFFF244D.toInt())
             })
             addView(TextView(this@MainActivity).apply {
-                text = "N E X U S   /   JOKER EDITION"
+                text = "N E X U S   /   SMART INTERFACE"
                 textSize = 9f
                 letterSpacing = 0.16f
                 setTextColor(cyan)
@@ -205,7 +205,19 @@ class MainActivity : Activity() {
                 setPadding(0, dp(3), 0, 0)
             })
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        brandHeader.addView(JokerCoreView(this), LinearLayout.LayoutParams(dp(54), dp(54)).apply {
+        brandHeader.addView(TextView(this).apply {
+            text = "NX"
+            textSize = 17f
+            typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(35, 13, 27))
+                setStroke(dp(2), cyan)
+            }
+            elevation = dp(8).toFloat()
+        }, LinearLayout.LayoutParams(dp(54), dp(54)).apply {
             setMargins(dp(4), 0, dp(7), 0)
         })
         brandHeader.addView(TextView(this).apply {
@@ -310,10 +322,6 @@ class MainActivity : Activity() {
         homeBody.addView(hero, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, dp(3), 0, dp(9))
         })
-        homeBody.addView(buildNexusRadarPanel(), LinearLayout.LayoutParams(-1, dp(218)).apply {
-            setMargins(0, 0, 0, dp(12))
-        })
-
         // Fast launch rail — compact, horizontal and visually separate from the main grid.
         val quickRail = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -623,7 +631,7 @@ class MainActivity : Activity() {
             setMargins(0, dp(9), 0, dp(10))
         })
         toolsBody.addView(TextView(this).apply {
-            text = "ARIAN X  •  JOKER / NOIR  •  VERSION 3.4"
+            text = "ARIAN X  •  NEXUS INTERFACE  •  VERSION 3.5"
             textSize = 8f
             letterSpacing = 0.12f
             gravity = Gravity.CENTER
@@ -638,13 +646,11 @@ class MainActivity : Activity() {
         }
         pageStrip.addView(toolsScroll, LinearLayout.LayoutParams(dp(360), -1))
 
-        // PAGE 4 — PURE CHARACTER HOME: no cards, labels, widgets or controls.
-        val jokerHomePage = FrameLayout(this).apply {
-            setBackgroundColor(Color.rgb(5, 3, 9))
-            addView(JokerInteractiveFamilyView(this@MainActivity),
-                FrameLayout.LayoutParams(-1, -1))
+        // PAGE 4 — CLEAN PHOTO CANVAS: transparent so the family wallpaper remains fully visible.
+        val photoHomePage = FrameLayout(this).apply {
+            setBackgroundColor(Color.TRANSPARENT)
         }
-        pageStrip.addView(jokerHomePage, LinearLayout.LayoutParams(dp(360), -1))
+        pageStrip.addView(photoHomePage, LinearLayout.LayoutParams(dp(360), -1))
 
         mainPager.addView(pageStrip, FrameLayout.LayoutParams(-2, -1))
         root.addView(mainPager, LinearLayout.LayoutParams(-1, 0, 1f))
