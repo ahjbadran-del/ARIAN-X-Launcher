@@ -204,6 +204,9 @@ class MainActivity : Activity() {
                 setPadding(0, dp(3), 0, 0)
             })
         }, LinearLayout.LayoutParams(0, -2, 1f))
+        brandHeader.addView(NexusOrbView(this), LinearLayout.LayoutParams(dp(54), dp(54)).apply {
+            setMargins(dp(4), 0, dp(7), 0)
+        })
         brandHeader.addView(TextView(this).apply {
             text = "✦  آرین"
             textSize = 17f
@@ -338,6 +341,24 @@ class MainActivity : Activity() {
         homeBody.addView(buildTelemetryRow(), LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, dp(4), 0, dp(5))
         })
+
+        homeBody.addView(sectionTitle("ماژول‌های عملیاتی  /  NEXUS MODULES"))
+        val homeModules = listOf(
+            Triple("calendar", "تقویم هوشمند", "برنامه‌ریزی روزانه") to { openApp("calendar") },
+            Triple("camera", "استودیو تصویر", "دوربین و ثبت لحظه‌ها") to { launchAction("android.media.action.IMAGE_CAPTURE") },
+            Triple("notes", "مرکز یادداشت", "یادداشت‌های سریع") to { openApp("keep") },
+            Triple("settings", "مدیریت برنامه‌ها", "کتابخانه کامل گوشی") to { mainPager.smoothScrollTo(mainPager.width, 0) }
+        )
+        homeModules.chunked(2).forEach { pair ->
+            val moduleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { (item, action) ->
+                moduleRow.addView(dashboardTile(item.first, item.second, item.third, action),
+                    LinearLayout.LayoutParams(0, dp(148), 1f).apply {
+                        setMargins(dp(4), dp(4), dp(4), dp(4))
+                    })
+            }
+            homeBody.addView(moduleRow, LinearLayout.LayoutParams(-1, -2))
+        }
 
         val favoriteHeading = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -493,26 +514,44 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(17), dp(18), dp(17))
             background = premiumGlass(30f, 5)
             elevation = dp(13).toFloat()
-            addView(TextView(this@MainActivity).apply {
-                text = "NEXUS  /  COMMAND DECK     03"
-                textSize = 9f
-                letterSpacing = 0.13f
-                setTextColor(cyan)
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = "مرکز فرماندهی"
-                textSize = 29f
-                typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
-                setTextColor(Color.WHITE)
-                gravity = Gravity.RIGHT
-                setPadding(0, dp(7), 0, dp(3))
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = "کنترل و دسترسی یکپارچه به ابزارهای گوشی"
-                textSize = 11f
-                setTextColor(0xFFB8D9EA.toInt())
-                gravity = Gravity.RIGHT
-            })
+            val identityRow = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(NexusOrbView(this@MainActivity), LinearLayout.LayoutParams(dp(116), dp(116)).apply {
+                    setMargins(0, 0, dp(13), 0)
+                })
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(TextView(this@MainActivity).apply {
+                        text = "NEXUS  /  COMMAND DECK  •  03"
+                        textSize = 8f
+                        letterSpacing = 0.10f
+                        setTextColor(cyan)
+                    })
+                    addView(TextView(this@MainActivity).apply {
+                        text = "مرکز فرماندهی"
+                        textSize = 25f
+                        typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                        setTextColor(Color.WHITE)
+                        gravity = Gravity.RIGHT
+                        setPadding(0, dp(7), 0, dp(3))
+                    })
+                    addView(TextView(this@MainActivity).apply {
+                        text = "سامانه یکپارچه مدیریت گوشی"
+                        textSize = 10f
+                        setTextColor(0xFFB8D9EA.toInt())
+                        gravity = Gravity.RIGHT
+                    })
+                    addView(TextView(this@MainActivity).apply {
+                        text = "CORE SYSTEM  •  ALL MODULES READY"
+                        textSize = 7f
+                        letterSpacing = 0.05f
+                        setTextColor(0xFF8DEBFF.toInt())
+                        setPadding(0, dp(8), 0, 0)
+                    })
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+            }
+            addView(identityRow, LinearLayout.LayoutParams(-1, -2))
         }
         toolsBody.addView(toolsHero, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, dp(2), 0, dp(13))
@@ -541,7 +580,7 @@ class MainActivity : Activity() {
                     }
                 }
                 toolRow.addView(dashboardTile(glyph, label, subtitle, action),
-                    LinearLayout.LayoutParams(0, dp(124), 1f).apply {
+                    LinearLayout.LayoutParams(0, dp(164), 1f).apply {
                         setMargins(dp(5), dp(5), dp(5), dp(5))
                     })
             }
@@ -756,7 +795,7 @@ class MainActivity : Activity() {
         storageStatusText = TextView(this).apply {
             text = "--"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
         }
-        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, 164, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, dp(126), 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
         row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, 164, 1f).apply { setMargins(3, 2, 3, 2) })
         row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, 164, 1f).apply { setMargins(3, 2, 3, 2) })
         refreshSystemTelemetry()
@@ -1031,11 +1070,11 @@ class MainActivity : Activity() {
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { app ->
-                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 140, 1f).apply {
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 154, 1f).apply {
                         setMargins(4, 4, 4, 4)
                     })
                 }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 126, 1f))
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 154, 1f))
                 page.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
@@ -1526,6 +1565,76 @@ private class NestedHorizontalScrollView(context: android.content.Context) : Hor
             }
         }
         return super.onInterceptTouchEvent(ev)
+    }
+}
+
+/** A luminous mechanical core with layered titanium rings and a precision instrument dial. */
+private class NexusOrbView(context: android.content.Context) : View(context) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
+    private val ring = RectF()
+
+    init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val cx = width / 2f
+        val cy = height / 2f
+        val r = minOf(width, height) * 0.43f
+        p.style = Paint.Style.FILL
+        p.shader = RadialGradient(cx, cy, r * 1.28f,
+            intArrayOf(0x8862DFFF.toInt(), 0x3333A8E8, 0x0038BFFF),
+            null, Shader.TileMode.CLAMP)
+        canvas.drawCircle(cx, cy, r * 1.28f, p)
+        p.shader = null
+        p.color = 0xFF071A30.toInt()
+        canvas.drawCircle(cx, cy, r * 0.91f, p)
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = r * 0.065f
+        p.color = 0xFFBCEEFF.toInt()
+        canvas.drawCircle(cx, cy, r * 0.86f, p)
+        p.strokeWidth = r * 0.025f
+        p.color = 0xFF43C9F4.toInt()
+        canvas.drawCircle(cx, cy, r * 0.72f, p)
+        ring.set(cx - r * 0.65f, cy - r * 0.65f, cx + r * 0.65f, cy + r * 0.65f)
+        p.strokeWidth = r * 0.095f
+        p.strokeCap = Paint.Cap.ROUND
+        p.color = 0xFF68E4FF.toInt()
+        canvas.drawArc(ring, -92f, 268f, false, p)
+        p.strokeWidth = r * 0.035f
+        p.color = 0x99E7FAFF.toInt()
+        canvas.drawArc(ring, 105f, 72f, false, p)
+        for (i in 0 until 36) {
+            val angle = Math.toRadians((i * 10 - 90).toDouble())
+            val inner = r * if (i % 3 == 0) 0.98f else 1.04f
+            val outer = r * 1.12f
+            p.strokeWidth = if (i % 3 == 0) 2.2f else 1f
+            p.color = if (i % 3 == 0) 0xFFD8F8FF.toInt() else 0x8879DDF7.toInt()
+            canvas.drawLine(
+                cx + kotlin.math.cos(angle).toFloat() * inner,
+                cy + kotlin.math.sin(angle).toFloat() * inner,
+                cx + kotlin.math.cos(angle).toFloat() * outer,
+                cy + kotlin.math.sin(angle).toFloat() * outer, p
+            )
+        }
+        p.style = Paint.Style.FILL
+        p.shader = RadialGradient(cx - r * 0.2f, cy - r * 0.25f, r,
+            intArrayOf(0xFF75E8FF.toInt(), 0xFF14547A.toInt(), 0xFF06162B.toInt()),
+            null, Shader.TileMode.CLAMP)
+        canvas.drawCircle(cx, cy, r * 0.57f, p)
+        p.shader = null
+        p.color = 0xFFFFFFFF.toInt()
+        p.textAlign = Paint.Align.CENTER
+        p.typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+        p.textSize = r * 0.56f
+        p.setShadowLayer(r * 0.2f, 0f, 0f, 0xFF36D7FF.toInt())
+        canvas.drawText("NX", cx, cy + r * 0.18f, p)
+        p.clearShadowLayer()
+        p.textSize = r * 0.13f
+        p.letterSpacing = 0f
+        p.color = 0xFFBDEEFF.toInt()
+        canvas.drawText("CORE", cx, cy + r * 0.40f, p)
+        p.color = Color.WHITE
+        p.style = Paint.Style.FILL
     }
 }
 
