@@ -406,12 +406,12 @@ class MainActivity : Activity() {
                     }
                 }
                 toolRow.addView(dashboardTile(glyph, label, subtitle, action),
-                    LinearLayout.LayoutParams(0, 166, 1f).apply {
-                        setMargins(5, 5, 5, 5)
+                    LinearLayout.LayoutParams(0, 220, 1f).apply {
+                        setMargins(6, 6, 6, 6)
                     })
             }
             if (pair.size == 1) toolRow.addView(View(this),
-                LinearLayout.LayoutParams(0, 166, 1f).apply { setMargins(5, 5, 5, 5) })
+                LinearLayout.LayoutParams(0, 220, 1f).apply { setMargins(6, 6, 6, 6) })
             toolGrid.addView(toolRow, LinearLayout.LayoutParams(-1, -2))
         }
         toolsBody.addView(toolGrid)
@@ -569,31 +569,31 @@ class MainActivity : Activity() {
         fun metric(icon: String, title: String, value: TextView): View = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(5, 9, 5, 9)
+            setPadding(5, 6, 5, 6)
             background = glassPanel(15)
             addView(TextView(this@MainActivity).apply {
-                text = icon; textSize = 17f; gravity = Gravity.CENTER
+                text = icon; textSize = 21f; gravity = Gravity.CENTER
                 setTextColor(cyan)
             })
             addView(TextView(this@MainActivity).apply {
-                text = title; textSize = 8f; letterSpacing = 0.08f
+                text = title; textSize = 9f; letterSpacing = 0.08f
                 setTextColor(0xFF9BC8E0.toInt()); gravity = Gravity.CENTER
             })
             addView(value)
         }
         networkStatusText = TextView(this).apply {
-            text = "در حال بررسی"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
+            text = "در حال بررسی"; textSize = 11f; setTextColor(silver); gravity = Gravity.CENTER
             maxLines = 1
         }
         memoryStatusText = TextView(this).apply {
-            text = "--"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
+            text = "--"; textSize = 12f; setTextColor(silver); gravity = Gravity.CENTER
         }
         storageStatusText = TextView(this).apply {
             text = "--"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
         }
-        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(3, 2, 3, 2) })
-        row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(3, 2, 3, 2) })
-        row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(3, 2, 3, 2) })
         refreshSystemTelemetry()
         return row
     }
@@ -668,7 +668,7 @@ class MainActivity : Activity() {
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(10, 12, 10, 10)
+            setPadding(8, 8, 8, 8)
             background = premiumTileSurface()
             elevation = 14f
             isClickable = true
@@ -676,22 +676,22 @@ class MainActivity : Activity() {
             clipToOutline = true
         }
         val iconPlate = TextView(this).apply {
-            text = glyph; textSize = 35f; gravity = Gravity.CENTER
+            text = glyph; textSize = 48f; gravity = Gravity.CENTER
             includeFontPadding = false
             setTextColor(silver)
             setShadowLayer(14f, 0f, 0f, 0xCC38CFFF.toInt())
             background = rounded(0x663A91B8, 18)
         }
-        tile.addView(iconPlate, LinearLayout.LayoutParams(66, 66).apply {
-            setMargins(0, 0, 0, 9)
+        tile.addView(iconPlate, LinearLayout.LayoutParams(76, 76).apply {
+            setMargins(0, 0, 0, 7)
         })
         tile.addView(TextView(this).apply {
-            text = label; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(silver); gravity = Gravity.CENTER; maxLines = 1
+            text = label; textSize = 15.5f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(silver); gravity = Gravity.CENTER; maxLines = 2
         })
         tile.addView(TextView(this).apply {
-            text = subtitle; textSize = 10f; setTextColor(0xFFB7D7EA.toInt())
-            gravity = Gravity.CENTER; maxLines = 1; setPadding(0, 4, 0, 0)
+            text = subtitle; textSize = 11f; setTextColor(0xFFB7D7EA.toInt())
+            gravity = Gravity.CENTER; maxLines = 2; setPadding(0, 3, 0, 0)
         })
         tile.setOnTouchListener { view, event ->
             when (event.actionMasked) {
