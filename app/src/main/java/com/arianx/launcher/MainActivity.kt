@@ -299,7 +299,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setTextColor(0xFFBDEEFF.toInt())
         })
-        heroContent.addView(batteryInstrument, LinearLayout.LayoutParams(dp(96), dp(126)).apply {
+        heroContent.addView(batteryInstrument, LinearLayout.LayoutParams(dp(100), dp(100)).apply {
             setMargins(dp(8), 0, 0, 0)
         })
         hero.addView(heroContent, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
@@ -541,7 +541,7 @@ class MainActivity : Activity() {
                     }
                 }
                 toolRow.addView(dashboardTile(glyph, label, subtitle, action),
-                    LinearLayout.LayoutParams(0, dp(176), 1f).apply {
+                    LinearLayout.LayoutParams(0, dp(124), 1f).apply {
                         setMargins(dp(5), dp(5), dp(5), dp(5))
                     })
             }
@@ -580,7 +580,7 @@ class MainActivity : Activity() {
             setMargins(0, dp(9), 0, dp(10))
         })
         toolsBody.addView(TextView(this).apply {
-            text = "ARIAN X  •  BLUE / SILVER  •  VERSION 3.0"
+            text = "ARIAN X  •  BLUE / SILVER  •  VERSION 3.1"
             textSize = 8f
             letterSpacing = 0.12f
             gravity = Gravity.CENTER
@@ -855,7 +855,7 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = label
         }, FrameLayout.LayoutParams(70, 70, Gravity.CENTER))
-        tile.addView(iconPlate, LinearLayout.LayoutParams(92, 92).apply {
+        tile.addView(iconPlate, LinearLayout.LayoutParams(76, 76).apply {
             setMargins(0, 0, 0, 9)
         })
         tile.addView(TextView(this).apply {
@@ -879,51 +879,64 @@ class MainActivity : Activity() {
     }
 
     private fun iconHaloSurface(): Drawable {
-        val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF9CEEFF.toInt(), 0xFF2479A8.toInt(), 0xFF07172C.toInt())).apply {
-            cornerRadius = 24f
-            setStroke(2, 0xFF83E8FF.toInt())
+        val chromeRim = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFFFFFFFF.toInt(), 0xFF8DEBFF.toInt(), 0xFF1B5F8A.toInt(), 0xFF07172C.toInt())).apply {
+            cornerRadius = 25f
+            setStroke(2, 0xFFE2FAFF.toInt())
         }
-        val inner = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xCC174A70.toInt(), 0xEE06182C.toInt())).apply { cornerRadius = 21f }
-        return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner)).apply {
+        val darkCore = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF163F5E.toInt(), 0xFF061426.toInt())).apply {
+            cornerRadius = 21f
+            setStroke(1, 0xFF63DFFF.toInt())
+        }
+        val topSheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x88E7FBFF.toInt(), 0x2284DFFF.toInt(), 0x00000000)).apply { cornerRadius = 19f }
+        return android.graphics.drawable.LayerDrawable(arrayOf(chromeRim, darkCore, topSheen)).apply {
             setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
         }
     }
 
     /** Shared lightweight titanium-glass material; gradients and strokes only. */
     /** Deep titanium glass with a brushed-metal rim, dark translucent core and cyan edge light. */
     private fun premiumGlass(radius: Float, variant: Int = 0): Drawable {
+        // Layered titanium: bright machined rim, deep blue glass, top reflection and lower neon edge.
         val rim = when (variant) {
-            1 -> intArrayOf(0xFFE9FAFF.toInt(), 0xFF5AB5D8.toInt(), 0xFF102E48.toInt())
-            2 -> intArrayOf(0xFFBDEEFF.toInt(), 0xFF347FAD.toInt(), 0xFF081C32.toInt())
-            3 -> intArrayOf(0xFFD8F8FF.toInt(), 0xFF3B8EBA.toInt(), 0xFF06172B.toInt())
-            4 -> intArrayOf(0xFF8AC9E5.toInt(), 0xFF245573.toInt(), 0xFF061526.toInt())
-            5 -> intArrayOf(0xFFE1F8FF.toInt(), 0xFF4A9FC4.toInt(), 0xFF07182D.toInt())
-            6 -> intArrayOf(0xFFBDEEFF.toInt(), 0xFF2479A8.toInt(), 0xFF041426.toInt())
-            else -> intArrayOf(0xFF9CDCF3.toInt(), 0xFF245A7D.toInt(), 0xFF06172B.toInt())
+            1 -> intArrayOf(0xFFFFFFFF.toInt(), 0xFFB9F2FF.toInt(), 0xFF397FA8.toInt(), 0xFF0A2038.toInt())
+            2 -> intArrayOf(0xFFF0FCFF.toInt(), 0xFF8DDBF4.toInt(), 0xFF286D96.toInt(), 0xFF071A30.toInt())
+            3 -> intArrayOf(0xFFEAFBFF.toInt(), 0xFF76D2F2.toInt(), 0xFF205D84.toInt(), 0xFF06172C.toInt())
+            4 -> intArrayOf(0xFFBDEEFF.toInt(), 0xFF4D9BC4.toInt(), 0xFF153D5C.toInt(), 0xFF041426.toInt())
+            5 -> intArrayOf(0xFFFFFFFF.toInt(), 0xFF9DEBFF.toInt(), 0xFF347EA7.toInt(), 0xFF07182D.toInt())
+            6 -> intArrayOf(0xFFE7FAFF.toInt(), 0xFF79D8F7.toInt(), 0xFF24658D.toInt(), 0xFF041426.toInt())
+            else -> intArrayOf(0xFFE8FAFF.toInt(), 0xFF83D7F2.toInt(), 0xFF245E82.toInt(), 0xFF06172B.toInt())
         }
         val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR, rim).apply {
             cornerRadius = radius
-            setStroke(2, 0xFF8FEAFF.toInt())
+            setStroke(2, 0xFFE2FAFF.toInt())
         }
         val inner = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xE82B5D7A.toInt(), 0xE9112D48.toInt(), 0xF0051426.toInt())).apply {
+            intArrayOf(0xF04A91B0.toInt(), 0xE9276688.toInt(), 0xF0082037.toInt())).apply {
             cornerRadius = (radius - 3f).coerceAtLeast(4f)
-            setStroke(1, 0x777CE6FF)
+            setStroke(1, 0xAA8BEAFF.toInt())
         }
         val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0x557CEBFF, 0x2255CFFF, 0x00000000)).apply {
+            intArrayOf(0x88E8FBFF.toInt(), 0x337CEBFF.toInt(), 0x00000000)).apply {
             cornerRadius = (radius - 5f).coerceAtLeast(3f)
         }
         val lowerEdge = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(0x6638CFFF, 0x0038CFFF)).apply {
+            intArrayOf(0x8872E8FF.toInt(), 0x0038CFFF)).apply {
             cornerRadius = (radius - 5f).coerceAtLeast(3f)
         }
-        return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner, sheen, lowerEdge)).apply {
+        val innerHighlight = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x33FFFFFF, 0x00000000)).apply {
+            cornerRadius = (radius - 8f).coerceAtLeast(2f)
+            setStroke(1, 0x448EF2FF.toInt())
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner, sheen, lowerEdge, innerHighlight)).apply {
             setLayerInset(1, 3, 3, 3, 3)
             setLayerInset(2, 5, 5, 5, 5)
             setLayerInset(3, 6, 6, 6, 6)
+            setLayerInset(4, 8, 8, 8, 8)
         }
     }
 
@@ -999,11 +1012,11 @@ class MainActivity : Activity() {
             items.chunked(4).forEach { group ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 group.forEach { app ->
-                    row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 142, 1f).apply {
+                    row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 166, 1f).apply {
                         setMargins(3, 5, 3, 5)
                     })
                 }
-                repeat(4 - group.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 142, 1f)) }
+                repeat(4 - group.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 166, 1f)) }
                 container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             return
@@ -1068,10 +1081,10 @@ class MainActivity : Activity() {
                 background = iconHaloSurface()
                 setPadding(8, 8, 8, 8)
                 elevation = 8f
-            }, LinearLayout.LayoutParams(62, 62).apply { setMargins(0, 1, 0, 7) })
+            }, LinearLayout.LayoutParams(78, 78).apply { setMargins(0, 1, 0, 7) })
             tile.addView(TextView(this).apply {
                 text = app.label
-                textSize = 11.5f
+                textSize = 13f
                 setTextColor(silver)
                 typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
