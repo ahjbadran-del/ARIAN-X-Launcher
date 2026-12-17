@@ -982,7 +982,7 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
                 val path = Path().apply {
                     moveTo(0f, points[0])
                     var i = 1
-                    while (i < points.size) {
+                    while (i + 1 < points.size) {
                         lineTo(points[i], points[i + 1])
                         i += 2
                     }
@@ -1054,7 +1054,7 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
                 p.color = 0xFF17283B.toInt()
                 p.strokeWidth = 13f
                 p.style = Paint.Style.STROKE
-                canvas.drawLine(baseX, 1530f, baseX + if (side == 0) 55f else -55f, 1260f, p)
+                canvas.drawLine(baseX, 1530f, baseX + (if (side == 0) 55f else -55f), 1260f, p)
                 p.style = Paint.Style.FILL
                 for (j in 0 until 38) {
                     val dx = ((j * 37) % 180 - 90).toFloat()
