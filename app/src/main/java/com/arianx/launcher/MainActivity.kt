@@ -1015,9 +1015,9 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
             p.color = 0xFF071629.toInt()
             canvas.drawRect(0f, 1190f, width.toFloat(), 1450f, p)
             for (i in 0 until 32) {
-                val x = (i * 31f) % width
+                val x = (i * 31f) % width.toFloat()
                 val w = 12f + (i % 4) * 7f
-                val h = 70f + ((i * 47) % 150)
+                val h = 70f + ((i * 47) % 150).toFloat()
                 p.color = if (i % 3 == 0) 0xFF0D3151.toInt() else 0xFF091F38.toInt()
                 canvas.drawRoundRect(RectF(x, 1370f - h, x + w, 1370f), 4f, 4f, p)
                 p.color = if (i % 4 == 0) 0xFF55DFFF.toInt() else 0x8875BFEA.toInt()
