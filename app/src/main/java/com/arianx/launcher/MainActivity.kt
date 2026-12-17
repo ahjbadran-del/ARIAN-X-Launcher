@@ -59,10 +59,11 @@ class MainActivity : Activity() {
     private lateinit var memoryStatusText: TextView
     private lateinit var storageStatusText: TextView
     private lateinit var drawerToggle: Button
+    private lateinit var categoryBar: LinearLayout
     private var remoteConfig = ArianRemoteConfig()
     private var selected = "همه"
     private var drawerOpen = true
-    private var visibleAppCount = 24
+    private var visibleAppCount = 32
     private lateinit var moreAppsButton: Button
     private val favorites = linkedSetOf<String>()
     private data class AppEntry(val label: String, val packageName: String)
@@ -251,18 +252,20 @@ class MainActivity : Activity() {
         searchBox.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                visibleAppCount = 24
+                visibleAppCount = 32
                 searchRunnable?.let(searchHandler::removeCallbacks)
                 searchRunnable = Runnable { renderApps() }
                 searchHandler.postDelayed(searchRunnable!!, 220)
             }
             override fun afterTextChanged(s: Editable?) {}
         })
-        val cats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        categoryBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("همه", "گیم", "ابزار", "رسانه").forEach { c ->
-            cats.addView(actionButton(c) { selected = c; visibleAppCount = 24; renderApps() })
+            categoryBar.addView(categoryChip(c), LinearLayout.LayoutParams(0, 44, 1f).apply {
+                setMargins(3, 3, 3, 5)
+            })
         }
-        drawer.addView(cats)
+        drawer.addView(categoryBar)
         appList = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         appPager = NestedHorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -293,7 +296,7 @@ class MainActivity : Activity() {
             setPadding(0, 4, 0, 6)
         }
         drawer.addView(pageIndicator)
-        moreAppsButton = actionButton("نمایش برنامه‌های بیشتر") { visibleAppCount += 24; renderApps() }
+        moreAppsButton = actionButton("نمایش برنامه‌های بیشتر") { visibleAppCount += 32; renderApps() }
         drawer.addView(moreAppsButton, LinearLayout.LayoutParams(-1, 42))
         scroll.addView(content)
 
@@ -620,6 +623,19 @@ class MainActivity : Activity() {
         } catch (_: Exception) { storageStatusText.text = "--" }
     }
 
+    private fun categoryChip(value: String) = Button(this).apply {
+        text = value; textSize = 11.5f; setTextColor(silver); isAllCaps = false
+        typeface = Typeface.DEFAULT_BOLD
+        background = if (selected == value) premiumTileSurface() else glassButton(14)
+        stateListAnimator = null
+        setPadding(4, 0, 4, 0)
+        setOnClickListener {
+            selected = value
+            visibleAppCount = 32
+            renderApps()
+        }
+    }
+
     private fun sectionTitle(value: String) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -729,6 +745,13 @@ class MainActivity : Activity() {
 
     private fun renderApps() {
         if (!::appList.isInitialized) return
+        if (::categoryBar.isInitialized) {
+            for (i in 0 until categoryBar.childCount) {
+                val chip = categoryBar.getChildAt(i) as? Button ?: continue
+                chip.background = if (chip.text.toString() == selected) premiumTileSurface() else glassButton(14)
+                chip.alpha = if (chip.text.toString() == selected) 1f else 0.78f
+            }
+        }
         val savedApps = apps.filter { favorites.contains(it.packageName) }
         val homeApps = if (savedApps.isNotEmpty()) savedApps.take(remoteConfig.favoriteLimit) else {
             val priority = listOf("camera", "chrome", "gallery", "photos", "settings", "maps", "music", "video", "files", "play")
