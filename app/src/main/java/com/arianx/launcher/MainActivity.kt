@@ -1707,7 +1707,7 @@ private class NexusRadarView(context: android.content.Context) : View(context) {
         canvas.drawText("NODES   04 / 04", width * 0.57f, height * 0.77f, paint)
         paint.color = 0xFFB9EFFF.toInt()
         canvas.drawText("SECURE LINK", width * 0.57f, height * 0.87f, paint)
-        postInvalidateDelayed(42L)
+        if (isShown) postInvalidateDelayed(42L)
     }
 }
 
