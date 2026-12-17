@@ -406,7 +406,7 @@ class MainActivity : Activity() {
                     }
                 }
                 toolRow.addView(dashboardTile(glyph, label, subtitle, action),
-                    LinearLayout.LayoutParams(0, 252, 1f).apply {
+                    LinearLayout.LayoutParams(0, 244, 1f).apply {
                         setMargins(6, 6, 6, 6)
                     })
             }
@@ -475,7 +475,7 @@ class MainActivity : Activity() {
             Triple("V2Box", v2boxIntent, v2boxPackage)
         ).forEach { (label, intent, pkg) ->
             dock.addView(dockButton(label, intent, pkg),
-                LinearLayout.LayoutParams(0, 120, 1f).apply { setMargins(4, 0, 4, 0) })
+                LinearLayout.LayoutParams(0, 116, 1f).apply { setMargins(4, 0, 4, 0) })
         }
         root.addView(dock, LinearLayout.LayoutParams(-1, 120).apply { setMargins(0, 5, 0, 4) })
 
@@ -591,7 +591,7 @@ class MainActivity : Activity() {
         storageStatusText = TextView(this).apply {
             text = "--"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
         }
-        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, 218, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, 188, 1f).apply { setMargins(3, 2, 3, 2) })
         row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, 148, 1f).apply { setMargins(3, 2, 3, 2) })
         row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, 148, 1f).apply { setMargins(3, 2, 3, 2) })
         refreshSystemTelemetry()
@@ -689,7 +689,7 @@ class MainActivity : Activity() {
             setImageDrawable(NexusGlyphDrawable(glyph))
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = label
-        }, FrameLayout.LayoutParams(62, 62, Gravity.CENTER))
+        }, FrameLayout.LayoutParams(70, 70, Gravity.CENTER))
         tile.addView(iconPlate, LinearLayout.LayoutParams(92, 92).apply {
             setMargins(0, 0, 0, 9)
         })
@@ -726,17 +726,411 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun premiumTileSurface(): Drawable = NexusGlassDrawable(24f, 1)
+    private fun premiumTileSurface(): Drawable {
+        val edge = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFFE0FAFF.toInt(), 0xFF4A9CC5.toInt(), 0xFF0A2540.toInt())).apply {
+            cornerRadius = 25f
+            setStroke(2, 0xFF9BEAFF.toInt())
+        }
+        val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xDD5797BD.toInt(), 0xCC1D4B70.toInt(), 0xF0051428.toInt())).apply {
+            cornerRadius = 22f
+            setStroke(1, 0x667CE6FF)
+        }
+        val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x447FF0FF, 0x0038CFFF, 0x0038CFFF)).apply { cornerRadius = 22f }
+        return android.graphics.drawable.LayerDrawable(arrayOf(edge, glass, sheen)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
+        }
+    }
 
-    private fun glassButton(radius: Int): Drawable = NexusGlassDrawable(radius.toFloat(), 3)
+    private fun glassButton(radius: Int) = GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(0xCC6CAFD3.toInt(), 0xCC1B4D72.toInt(), 0xF0061B31.toInt())
+    ).apply {
+        cornerRadius = radius.toFloat()
+        setStroke(1, 0xFF83E4FF.toInt())
+    }
 
-    private fun glassPanel(radius: Int): Drawable = NexusGlassDrawable(radius.toFloat(), 2)
+    private fun glassPanel(radius: Int) = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(0xDD285A80.toInt(), 0xEE102C49.toInt(), 0xF006172B.toInt())
+    ).apply {
+        cornerRadius = radius.toFloat()
+        setStroke(1, 0x9979DFFF.toInt())
+    }
 
-    private fun dashboardHero(): Drawable = NexusGlassDrawable(28f, 0)
+    private fun dashboardHero(): Drawable {
+        val edge = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFFE0FAFF.toInt(), 0xFF3B8EBB.toInt(), 0xFF06182D.toInt())).apply {
+            cornerRadius = 28f
+            setStroke(2, 0xFF9BEAFF.toInt())
+        }
+        val glass = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xE94E91B9.toInt(), 0xD91B4B70.toInt(), 0xF0051428.toInt())).apply {
+            cornerRadius = 25f
+        }
+        val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x557CEBFF, 0x0038CFFF, 0x0038CFFF)).apply { cornerRadius = 25f }
+        return android.graphics.drawable.LayerDrawable(arrayOf(edge, glass, sheen)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
+        }
+    }
 
-    private fun premiumCard(): Drawable = NexusGlassDrawable(31f, 0)
+    private fun renderApps() {
+        if (!::appList.isInitialized) return
+        if (::categoryBar.isInitialized) {
+            for (i in 0 until categoryBar.childCount) {
+                val chip = categoryBar.getChildAt(i) as? Button ?: continue
+                chip.background = if (chip.text.toString() == selected) premiumTileSurface() else glassButton(14)
+                chip.alpha = if (chip.text.toString() == selected) 1f else 0.78f
+            }
+        }
+        val savedApps = apps.filter { favorites.contains(it.packageName) }
+        val homeApps = if (savedApps.isNotEmpty()) savedApps.take(remoteConfig.favoriteLimit) else {
+            val priority = listOf("camera", "chrome", "gallery", "photos", "settings", "maps", "music", "video", "files", "play")
+            apps.sortedBy { app ->
+                val index = priority.indexOfFirst { key ->
+                    app.packageName.contains(key, true) || app.label.contains(key, true)
+                }
+                if (index < 0) 99 else index
+            }.take(8)
+        }
+        renderGrid(favoritesList, homeApps, true)
+        if (homeApps.isEmpty()) {
+            favoritesList.addView(TextView(this).apply {
+                text = "برنامه‌ای برای نمایش پیدا نشد."
+                textSize = 12f; setTextColor(Color.LTGRAY); setPadding(8, 8, 8, 8)
+            })
+        }
+        val term = searchBox.text?.toString()?.trim().orEmpty()
+        val allFiltered = apps.filter { a ->
+            val categoryMatch = when (selected) {
+                "گیم" -> a.label.contains("game", true) || a.label.contains("بازی")
+                "رسانه" -> listOf("music","video","photo","gallery","موسیقی","ویدیو","گالری").any { a.label.contains(it, true) }
+                "ابزار" -> listOf("setting","file","clock","calculator","تنظیم","مدیریت","ماشین حساب").any { a.label.contains(it, true) }
+                else -> true
+            }
+            categoryMatch && (term.isEmpty() || a.label.contains(term, true) || a.packageName.contains(term, true))
+        }
+        val filtered = allFiltered.take(visibleAppCount)
+        renderGrid(appList, filtered, false)
+        moreAppsButton.visibility = if (allFiltered.size > visibleAppCount) View.VISIBLE else View.GONE
+        if (filtered.isEmpty()) appList.addView(TextView(this).apply {
+            text = "برنامه‌ای پیدا نشد."; setTextColor(Color.LTGRAY); setPadding(8, 12, 8, 12)
+        })
+    }
 
-    private fun appTileBackground(): Drawable = NexusGlassDrawable(27f, 1)
+    // صفحه‌بندی افقی فهرست برنامه‌ها؛ ۱۶ برنامه در هر صفحه
+    private fun renderGrid(container: LinearLayout, items: List<AppEntry>, compact: Boolean) {
+        val previousPage = if (!compact && ::appPager.isInitialized) {
+            (appPager.scrollX / appPager.width.coerceAtLeast(1)).coerceAtLeast(0)
+        } else 0
+        container.removeAllViews()
+        if (compact) {
+            items.chunked(2).forEach { pair ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(4, 5, 4, 5) }) }
+                repeat(2 - pair.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 104, 1f)) }
+                container.addView(row, LinearLayout.LayoutParams(-1, -2))
+            }
+            return
+        }
+        val screenWidthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
+        val pageWidth = appPager.width.takeIf { it > 0 } ?: (screenWidthDp - 48).coerceAtLeast(240)
+        items.chunked(16).forEach { pageItems ->
+            val page = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(2, 2, 2, 2)
+            }
+            pageItems.chunked(2).forEach { pair ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                pair.forEach { app ->
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 140, 1f).apply {
+                        setMargins(4, 4, 4, 4)
+                    })
+                }
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 126, 1f))
+                page.addView(row, LinearLayout.LayoutParams(-1, -2))
+            }
+            container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
+        }
+        if (::appPager.isInitialized) appPager.post {
+            val viewport = appPager.width.coerceAtLeast(1)
+            for (index in 0 until appList.childCount) {
+                val page = appList.getChildAt(index)
+                if (page.layoutParams.width != viewport) {
+                    page.layoutParams = page.layoutParams.apply { width = viewport }
+                }
+            }
+            appList.requestLayout()
+            val targetPage = previousPage.coerceIn(0, (appList.childCount - 1).coerceAtLeast(0))
+            appPager.scrollTo(targetPage * viewport, 0)
+            updatePageIndicator(appPager.scrollX)
+        }
+    }
+
+    private fun updatePageIndicator(scrollX: Int) {
+        if (!::pageIndicator.isInitialized || !::appPager.isInitialized) return
+        val width = appPager.width.coerceAtLeast(1)
+        val total = appList.childCount.coerceAtLeast(1)
+        val current = ((scrollX + width / 2) / width + 1).coerceIn(1, total)
+        pageIndicator.text = "صفحه $current از $total  •  برای دیدن صفحه بعدی به چپ بکش"
+    }
+
+    private fun appGridTile(app: AppEntry, compact: Boolean): View {
+        val tile = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(12, 9, 10, 9)
+            background = appTileBackground()
+            elevation = 13f
+            clipToOutline = true
+            isClickable = true
+            isFocusable = true
+        }
+        tile.addView(ImageView(this).apply {
+            setImageDrawable(cachedIcon(app.packageName))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = rounded(0x552A7199, 18)
+            setPadding(5, 5, 5, 5)
+            elevation = 9f
+        }, LinearLayout.LayoutParams(if (compact) 74 else 86, if (compact) 74 else 86))
+        tile.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(TextView(this@MainActivity).apply {
+                text = app.label; textSize = if (compact) 12f else 13.5f
+                setTextColor(silver); typeface = Typeface.DEFAULT_BOLD
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = if (favorites.contains(app.packageName)) "FAVORITE" else "APP"
+                textSize = 7.5f; letterSpacing = 0.13f
+                setTextColor(0xFF75D9F7.toInt())
+                setPadding(0, 3, 0, 0)
+            })
+        }, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(9, 0, 2, 0) })
+        tile.addView(TextView(this).apply {
+            text = if (favorites.contains(app.packageName)) "★" else "☆"
+            textSize = 19f; setTextColor(cyan); gravity = Gravity.CENTER
+            setPadding(3, 0, 0, 0)
+            setOnClickListener { toggleFavorite(app.packageName); renderApps() }
+        }, LinearLayout.LayoutParams(24, -1))
+        tile.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+        }
+        tile.setOnLongClickListener {
+            showAppActions(app)
+            true
+        }
+        return tile
+    }
+
+    private fun renderGrid(container: GridLayout, items: List<AppEntry>) {
+        container.removeAllViews()
+        items.forEach { app ->
+            val lp = GridLayout.LayoutParams().apply {
+                width = 0
+                height = 116
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(3, 3, 3, 3)
+            }
+            container.addView(appGridTile(app), lp)
+        }
+    }
+
+    private fun appGridTile(app: AppEntry): View {
+        val tile = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(9, 6, 8, 6)
+            background = rounded(panel, 13)
+            isClickable = true
+            isFocusable = true
+        }
+        val icon = ImageView(this).apply {
+            setImageDrawable(cachedIcon(app.packageName))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        tile.addView(icon, LinearLayout.LayoutParams(84, 84))
+        tile.addView(TextView(this).apply {
+            text = app.label
+            textSize = 12f
+            setTextColor(silver)
+            gravity = Gravity.CENTER_VERTICAL
+            maxLines = 2
+            setPadding(7, 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, -1, 1f))
+        tile.addView(TextView(this).apply {
+            text = if (favorites.contains(app.packageName)) "★" else "☆"
+            textSize = 17f
+            setTextColor(cyan)
+            gravity = Gravity.CENTER
+            setOnClickListener { toggleFavorite(app.packageName); renderApps() }
+        }, LinearLayout.LayoutParams(24, -1))
+        tile.setOnClickListener {
+            packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+        }
+        tile.setOnLongClickListener {
+            toggleFavorite(app.packageName)
+            renderApps()
+            true
+        }
+        return tile
+    }
+
+    private fun showAppActions(app: AppEntry) {
+        val isFavorite = favorites.contains(app.packageName)
+        val options = arrayOf(
+            "باز کردن برنامه",
+            if (isFavorite) "حذف از منتخب‌ها" else "افزودن به منتخب‌ها",
+            "اطلاعات و مجوزهای برنامه"
+        )
+        AlertDialog.Builder(this).setTitle(app.label).setItems(options) { _, which ->
+            when (which) {
+                0 -> packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+                1 -> {
+                    toggleFavorite(app.packageName)
+                    renderApps()
+                    Toast.makeText(this, if (favorites.contains(app.packageName)) "به منتخب‌ها اضافه شد" else "از منتخب‌ها حذف شد", Toast.LENGTH_SHORT).show()
+                }
+                2 -> try {
+                    startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:${app.packageName}")))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "اطلاعات برنامه در دسترس نیست.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.setNegativeButton("بستن", null).show()
+    }
+
+    private fun cachedIcon(packageName: String): android.graphics.drawable.Drawable {
+        return iconCache.getOrPut(packageName) {
+            try { packageManager.getApplicationIcon(packageName) }
+            catch (_: Exception) { getDrawable(android.R.drawable.sym_def_app_icon)!! }
+        }
+    }
+
+    private fun loadAppsInBackground() {
+        appLoader.execute {
+            val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val loaded = packageManager.queryIntentActivities(query, PackageManager.MATCH_ALL)
+                .map { AppEntry(it.loadLabel(packageManager).toString(), it.activityInfo.packageName) }
+                .distinctBy { it.packageName }
+                .sortedBy { it.label.lowercase() }
+            runOnUiThread {
+                apps = loaded
+                renderApps()
+            }
+        }
+    }
+
+    private fun toggleFavorite(packageName: String) {
+        if (!favorites.add(packageName)) favorites.remove(packageName)
+        getSharedPreferences("arian_x", MODE_PRIVATE).edit().putStringSet("favorites", favorites.toSet()).apply()
+    }
+
+    private fun dockButton(label: String, intent: Intent?, packageName: String? = null): View {
+        val tile = FrameLayout(this).apply {
+            background = dockTileSurface()
+            elevation = 15f
+            clipToOutline = true
+            contentDescription = label
+            isClickable = true
+            isFocusable = true
+        }
+        val icon = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            val drawable = try {
+                when {
+                    !packageName.isNullOrBlank() -> packageManager.getApplicationIcon(packageName)
+                    intent != null -> packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.loadIcon(packageManager)
+                    else -> null
+                }
+            } catch (_: Exception) { null }
+            setImageDrawable(drawable ?: getDrawable(android.R.drawable.sym_def_app_icon))
+            setPadding(2, 2, 2, 2)
+            contentDescription = label
+        }
+        tile.addView(icon, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER).apply {
+            setMargins(4, 4, 4, 4)
+        })
+        tile.setOnClickListener {
+            if (intent == null) {
+                Toast.makeText(this, "$label نصب نیست یا در دسترس نیست.", Toast.LENGTH_SHORT).show()
+            } else {
+                try { startActivity(intent) }
+                catch (_: Exception) { Toast.makeText(this, "باز کردن $label ممکن نشد.", Toast.LENGTH_SHORT).show() }
+            }
+        }
+        return tile
+    }
+
+    private fun premiumDock() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.rgb(113, 150, 182), Color.rgb(31, 62, 94), Color.rgb(4, 13, 27))
+    ).apply {
+        cornerRadius = 30f
+        setStroke(2, Color.rgb(117, 220, 255))
+    }
+
+    private fun dockTileSurface(): Drawable {
+        val frame = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFFB7EDFF.toInt(), 0xFF2878A8.toInt(), 0xFF041426.toInt())).apply {
+            cornerRadius = 24f
+            setStroke(2, 0xFF8CEBFF.toInt())
+        }
+        val inset = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xCC193B5A.toInt(), 0xEE030B19.toInt())).apply {
+            cornerRadius = 21f
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(frame, inset)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+        }
+    }
+
+    private fun premiumCard(): Drawable {
+        val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFFE4FAFF.toInt(), 0xFF398BB8.toInt(), 0xFF06172C.toInt())).apply {
+            cornerRadius = 31f
+            setStroke(2, 0xFF9BEAFF.toInt())
+        }
+        val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xC978B7DD.toInt(), 0xA936648A.toInt(), 0xF006162C.toInt())).apply {
+            cornerRadius = 28f
+            setStroke(1, 0x667CE6FF)
+        }
+        val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x447FF0FF, 0x0038CFFF, 0x0038CFFF)).apply { cornerRadius = 28f }
+        return android.graphics.drawable.LayerDrawable(arrayOf(outer, glass, sheen)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
+        }
+    }
+
+    private fun appTileBackground(): Drawable {
+        val frame = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFFE3FAFF.toInt(), 0xFF42A5D2.toInt(), 0xFF0A2845.toInt())).apply {
+            cornerRadius = 27f
+            setStroke(2, 0xFF9AEAFF.toInt())
+        }
+        val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xD95D9FC4.toInt(), 0xD9235276.toInt(), 0xF006172D.toInt())).apply {
+            cornerRadius = 24f
+            setStroke(1, 0x6679DFFF)
+        }
+        val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x337CEBFF, 0x0038CFFF, 0x0038CFFF)).apply { cornerRadius = 24f }
+        return android.graphics.drawable.LayerDrawable(arrayOf(frame, glass, sheen)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
+        }
+    }
 
     private fun sectionAccent() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, Color.rgb(28, 53, 76), Color.TRANSPARENT)).apply { cornerRadius = 12f }
 
@@ -778,87 +1172,47 @@ class MainActivity : Activity() {
 
 
 
-/** Layered titanium-glass material: bevel, brushed micro-texture, cyan rim light and soft bloom. */
+/** Layered titanium-glass material with reflective bevels and subtle brushed grain. */
 private class NexusGlassDrawable(
     private val radius: Float,
     private val tone: Int
 ) : Drawable() {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-    }
-
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     override fun draw(canvas: Canvas) {
         val b = bounds
         if (b.width() <= 0 || b.height() <= 0) return
-        val rect = RectF(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
-        val inset = RectF(rect.left + 2f, rect.top + 2f, rect.right - 2f, rect.bottom - 2f)
+        val r = RectF(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
+        val inner = RectF(r.left + 2f, r.top + 2f, r.right - 2f, r.bottom - 2f)
         val save = canvas.save()
-        val clip = Path().apply { addRoundRect(inset, radius, radius, Path.Direction.CW) }
-        canvas.clipPath(clip)
-
-        val top = when (tone) {
-            3 -> 0xFF579FC5.toInt()
-            2 -> 0xFF285A7D.toInt()
-            else -> 0xFF68B4D8.toInt()
+        canvas.clipPath(Path().apply { addRoundRect(inner, radius, radius, Path.Direction.CW) })
+        val colors = when (tone) {
+            2 -> intArrayOf(0xFF285A7D.toInt(), 0xFF153653.toInt(), 0xFF06172B.toInt())
+            3 -> intArrayOf(0xFF579FC5.toInt(), 0xFF19496D.toInt(), 0xFF06172B.toInt())
+            else -> intArrayOf(0xFF68B4D8.toInt(), 0xFF17466A.toInt(), 0xFF06172B.toInt())
         }
-        val mid = when (tone) {
-            3 -> 0xFF19496D.toInt()
-            2 -> 0xFF153653.toInt()
-            else -> 0xFF17466A.toInt()
-        }
-        fill.shader = android.graphics.LinearGradient(
-            rect.left, rect.top, rect.right * 0.72f, rect.bottom,
-            intArrayOf(top, mid, 0xFF06172B.toInt()),
-            floatArrayOf(0f, 0.48f, 1f), Shader.TileMode.CLAMP
-        )
-        canvas.drawRoundRect(inset, radius, radius, fill)
+        fill.shader = android.graphics.LinearGradient(r.left, r.top, r.right * 0.72f, r.bottom, colors, null, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(inner, radius, radius, fill)
+        fill.shader = android.graphics.LinearGradient(0f, r.top, 0f, r.top + r.height() * 0.6f,
+            intArrayOf(0x557CEBFF, 0x1B6DDCFF, 0x00000000), null, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(inner, radius, radius, fill)
+        fill.shader = RadialGradient(r.left + r.width() * 0.18f, r.top + r.height() * 0.12f, r.width() * 0.78f,
+            intArrayOf(0x335CE5FF, 0x1028BFEF, 0x00000000), null, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(inner, radius, radius, fill)
         fill.shader = null
-
-        fill.shader = android.graphics.LinearGradient(
-            0f, rect.top, 0f, rect.top + rect.height() * 0.58f,
-            intArrayOf(0x557CEBFF, 0x1B6DDCFF, 0x00000000),
-            null, Shader.TileMode.CLAMP
-        )
-        canvas.drawRoundRect(inset, radius, radius, fill)
-        fill.shader = null
-
-        fill.shader = RadialGradient(
-            rect.left + rect.width() * 0.18f, rect.top + rect.height() * 0.12f,
-            rect.width() * 0.78f,
-            intArrayOf(0x335CE5FF, 0x1028BFEF, 0x00000000),
-            null, Shader.TileMode.CLAMP
-        )
-        canvas.drawRoundRect(inset, radius, radius, fill)
-        fill.shader = null
-
-        line.strokeWidth = 0.7f
-        line.color = 0x167BE8FF
-        var x = rect.left - rect.height()
-        while (x < rect.right + rect.height()) {
-            canvas.drawLine(x, rect.top, x + rect.height() * 0.62f, rect.bottom, line)
-            x += 17f
-        }
-
-        line.strokeWidth = 1.15f
-        line.color = 0x997DEBFF.toInt()
-        canvas.drawRoundRect(inset, radius, radius, line)
-        line.strokeWidth = 1.8f
-        line.color = 0xAA65DFFF.toInt()
-        canvas.drawRoundRect(rect, radius + 1f, radius + 1f, line)
-
-        line.strokeWidth = 1.2f
-        line.color = 0x77E3FAFF.toInt()
-        canvas.drawLine(rect.left + radius, rect.top + 4f, rect.right - radius, rect.top + 4f, line)
+        line.strokeWidth = 0.7f; line.color = 0x167BE8FF
+        var x = r.left - r.height()
+        while (x < r.right + r.height()) { canvas.drawLine(x, r.top, x + r.height() * 0.62f, r.bottom, line); x += 17f }
+        line.strokeWidth = 1.2f; line.color = 0x997DEBFF.toInt()
+        canvas.drawRoundRect(inner, radius, radius, line)
+        line.strokeWidth = 1.8f; line.color = 0xAA65DFFF.toInt()
+        canvas.drawRoundRect(r, radius + 1f, radius + 1f, line)
+        line.strokeWidth = 1.2f; line.color = 0x77E3FAFF.toInt()
+        canvas.drawLine(r.left + radius, r.top + 4f, r.right - radius, r.top + 4f, line)
         canvas.restoreToCount(save)
     }
-
     override fun setAlpha(alpha: Int) { fill.alpha = alpha; line.alpha = alpha }
-    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
-        fill.colorFilter = colorFilter
-        line.colorFilter = colorFilter
-    }
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) { fill.colorFilter = colorFilter; line.colorFilter = colorFilter }
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
