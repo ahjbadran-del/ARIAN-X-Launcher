@@ -413,7 +413,7 @@ class MainActivity : Activity() {
                     textSize = 12f; setTextColor(silver); setPadding(0, 5, 0, 0)
                 })
             }, LinearLayout.LayoutParams(0, -2, 1f))
-            TextView(this).apply {
+            TextView(this@MainActivity).apply {
                 text = "●"; textSize = 22f; setTextColor(0xFF65E6C1.toInt())
                 setShadowLayer(12f, 0f, 0f, 0xFF65E6C1.toInt())
             }
