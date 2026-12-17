@@ -391,12 +391,12 @@ class MainActivity : Activity() {
                     }
                 }
                 toolRow.addView(dashboardTile(glyph, label, subtitle, action),
-                    LinearLayout.LayoutParams(0, 112, 1f).apply {
+                    LinearLayout.LayoutParams(0, 166, 1f).apply {
                         setMargins(5, 5, 5, 5)
                     })
             }
             if (pair.size == 1) toolRow.addView(View(this),
-                LinearLayout.LayoutParams(0, 112, 1f).apply { setMargins(5, 5, 5, 5) })
+                LinearLayout.LayoutParams(0, 166, 1f).apply { setMargins(5, 5, 5, 5) })
             toolGrid.addView(toolRow, LinearLayout.LayoutParams(-1, -2))
         }
         toolsBody.addView(toolGrid)
@@ -578,26 +578,35 @@ class MainActivity : Activity() {
 
     private fun dashboardTile(glyph: String, label: String, subtitle: String, action: () -> Unit): View {
         val tile = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(12, 10, 12, 10)
+            setPadding(14, 8, 12, 8)
             background = glassPanel(18)
             elevation = 10f
             isClickable = true
             isFocusable = true
         }
-        tile.addView(TextView(this).apply {
-            text = glyph; textSize = 24f; setTextColor(cyan)
-            setShadowLayer(10f, 0f, 0f, 0x8838CFFF.toInt())
+        val iconPlate = TextView(this).apply {
+            text = glyph; textSize = 27f; gravity = Gravity.CENTER
+            setTextColor(cyan)
+            setShadowLayer(12f, 0f, 0f, 0xAA38CFFF.toInt())
+            background = rounded(0x553A91B8, 14)
+        }
+        tile.addView(iconPlate, LinearLayout.LayoutParams(58, 58).apply {
+            setMargins(0, 0, 12, 0)
         })
-        tile.addView(TextView(this).apply {
-            text = label; textSize = 13f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(silver); setPadding(0, 3, 0, 2)
-        })
-        tile.addView(TextView(this).apply {
-            text = subtitle; textSize = 9.5f; setTextColor(0xFF9ABCD2.toInt())
-            maxLines = 1
-        })
+        tile.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(TextView(this@MainActivity).apply {
+                text = label; textSize = 13f; typeface = Typeface.DEFAULT_BOLD
+                setTextColor(silver); maxLines = 1
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = subtitle; textSize = 9.5f; setTextColor(0xFF9ABCD2.toInt())
+                maxLines = 1; setPadding(0, 3, 0, 0)
+            })
+        }, LinearLayout.LayoutParams(0, -2, 1f))
         tile.setOnClickListener { action() }
         return tile
     }
@@ -663,7 +672,7 @@ class MainActivity : Activity() {
         })
     }
 
-    // صفحه‌بندی افقی فهرست برنامه‌ها؛ ۸ برنامه در هر صفحه
+    // صفحه‌بندی افقی فهرست برنامه‌ها؛ ۱۶ برنامه در هر صفحه
     private fun renderGrid(container: LinearLayout, items: List<AppEntry>, compact: Boolean) {
         container.removeAllViews()
         if (compact) {
@@ -677,7 +686,7 @@ class MainActivity : Activity() {
         }
         val screenWidthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
         val pageWidth = appPager.width.takeIf { it > 0 } ?: (screenWidthDp - 48).coerceAtLeast(240)
-        items.chunked(8).forEach { pageItems ->
+        items.chunked(16).forEach { pageItems ->
             val page = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(2, 2, 2, 2)
@@ -685,11 +694,11 @@ class MainActivity : Activity() {
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { app ->
-                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 112, 1f).apply {
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 126, 1f).apply {
                         setMargins(4, 4, 4, 4)
                     })
                 }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 112, 1f))
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 126, 1f))
                 page.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
@@ -732,7 +741,7 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             setPadding(2, 2, 2, 2)
             elevation = 5f
-        }, LinearLayout.LayoutParams(if (compact) 58 else 62, if (compact) 58 else 62))
+        }, LinearLayout.LayoutParams(if (compact) 64 else 72, if (compact) 64 else 72))
         tile.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
