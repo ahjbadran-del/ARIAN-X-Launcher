@@ -16,6 +16,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.graphics.SweepGradient
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.graphics.Typeface
@@ -875,16 +876,18 @@ class MainActivity : Activity() {
     }
 
     private fun buildNexusRadarPanel(): View {
+        val density = resources.displayMetrics.density
+        fun px(value: Int): Int = (value * density).toInt()
         val panel = FrameLayout(this).apply {
             background = premiumGlass(28f, 4)
-            elevation = dp(12).toFloat()
+            elevation = px(12).toFloat()
             clipToOutline = true
         }
         panel.addView(NexusRadarView(this), FrameLayout.LayoutParams(-1, -1))
         val labels = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.RIGHT
-            setPadding(dp(13), dp(12), dp(13), dp(10))
+            setPadding(px(13), px(12), px(13), px(10))
             addView(TextView(this@MainActivity).apply {
                 text = "NEXUS  /  LIVE SCAN"
                 textSize = 8f
@@ -898,13 +901,13 @@ class MainActivity : Activity() {
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
                 setTextColor(Color.WHITE)
                 setShadowLayer(9f, 0f, 0f, 0xFF28C8FF.toInt())
-                setPadding(0, dp(4), 0, 0)
+                setPadding(0, px(4), 0, 0)
             })
             addView(TextView(this@MainActivity).apply {
                 text = "پایش زنده  •  رابط فرماندهی"
                 textSize = 9f
                 setTextColor(0xFFBDEEFF.toInt())
-                setPadding(0, dp(2), 0, 0)
+                setPadding(0, px(2), 0, 0)
             })
             val status = TextView(this@MainActivity).apply {
                 text = "●  CORE ONLINE"
@@ -912,7 +915,7 @@ class MainActivity : Activity() {
                 letterSpacing = 0.1f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(0xFF75F0C4.toInt())
-                setPadding(0, dp(9), 0, 0)
+                setPadding(0, px(9), 0, 0)
             }
             addView(status)
         }
@@ -922,7 +925,7 @@ class MainActivity : Activity() {
             textSize = 7f
             letterSpacing = 0.13f
             setTextColor(0xFF8CCDE7.toInt())
-            setPadding(dp(12), 0, dp(12), dp(9))
+            setPadding(px(12), 0, px(12), px(9))
         }
         panel.addView(footer, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.LEFT))
         return panel
@@ -1666,7 +1669,7 @@ private class NexusRadarView(context: android.content.Context) : View(context) {
         arc.set(cx - radius, cy - radius, cx + radius, cy + radius)
         paint.style = Paint.Style.FILL
         paint.shader = SweepGradient(cx, cy,
-            intArrayOf(0x0039DFFF, 0x2239DFFF, 0xAA39DFFF, 0x0039DFFF),
+            intArrayOf(0x0039DFFF.toInt(), 0x2239DFFF.toInt(), 0xAA39DFFF.toInt(), 0x0039DFFF.toInt()),
             floatArrayOf(0f, 0.72f, 0.96f, 1f))
         canvas.save()
         canvas.rotate(rotation, cx, cy)
