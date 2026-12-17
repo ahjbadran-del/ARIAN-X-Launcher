@@ -466,8 +466,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(5), 0, dp(6))
         }
         drawer.addView(pageIndicator)
-        moreAppsButton = actionButton("بارگذاری برنامه‌های بیشتر  +")
-        moreAppsButton.setOnClickListener {
+        moreAppsButton = actionButton("بارگذاری برنامه‌های بیشتر  +") {
             visibleAppCount += 32
             renderApps()
         }
