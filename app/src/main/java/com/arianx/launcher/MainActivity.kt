@@ -890,40 +890,6 @@ class MainActivity : Activity() {
         setOnClickListener { action() }
     }
 
-    private fun buildNexusRadarPanel(): View {
-        val density = resources.displayMetrics.density
-        fun px(value: Int): Int = (value * density).toInt()
-        val panel = FrameLayout(this).apply {
-            background = premiumGlass(28f, 4)
-            elevation = px(12).toFloat()
-            clipToOutline = true
-        }
-        // Balanced 2x2 portraits; the heading no longer covers their faces.
-        panel.addView(JokerFamilyPortraitView(this), FrameLayout.LayoutParams(-1, -1))
-        val heading = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.RIGHT
-            setPadding(px(12), px(9), px(12), 0)
-            addView(TextView(this@MainActivity).apply {
-                text = "JOKER CAST  /  FOUR CHARACTERS"
-                textSize = 7f
-                letterSpacing = 0.14f
-                typeface = Typeface.create("sans-serif-bold", Typeface.NORMAL)
-                setTextColor(0xFFFFD1DA.toInt())
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = "چهار چهره‌ی آرین"
-                textSize = 14f
-                typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
-                setTextColor(Color.WHITE)
-                setShadowLayer(7f, 0f, 0f, 0xFFFF315B.toInt())
-                setPadding(0, px(2), 0, 0)
-            })
-        }
-        panel.addView(heading, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.RIGHT))
-        return panel
-    }
-
     private fun dashboardTile(glyph: String, label: String, subtitle: String, action: () -> Unit): View {
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -994,7 +960,7 @@ class MainActivity : Activity() {
 
     /** Shared lightweight titanium-glass material; gradients and strokes only. */
     /** Deep titanium glass with a brushed-metal rim, dark translucent core and cyan edge light. */
-    /** Joker noir glass: smoked obsidian, bruised-plum depth and restrained crimson edge light. */
+    /** Nexus noir glass: smoked obsidian with restrained crimson edge light. */
     private fun premiumGlass(radius: Float, variant: Int = 0): Drawable {
         val rim = when (variant) {
             1 -> intArrayOf(0xFFFFE0E7.toInt(), 0xFFC66A83.toInt(), 0xFF64243F.toInt(), 0xFF10070F.toInt())
