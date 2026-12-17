@@ -1413,61 +1413,34 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
             canvas.scale(1.2f, 1.2f)
             val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG or Paint.FILTER_BITMAP_FLAG)
 
-            // Deep-space base with a soft blue horizon.
+            // Cinematic alpine dawn: cool blue sky, warm horizon, layered snowy peaks and a reflective lake.
             p.shader = android.graphics.LinearGradient(0f, 0f, 0f, height.toFloat(),
-                intArrayOf(0xFF020916.toInt(), 0xFF08213C.toInt(), 0xFF07172C.toInt(), 0xFF020813.toInt()),
-                floatArrayOf(0f, 0.38f, 0.72f, 1f), Shader.TileMode.CLAMP)
+                intArrayOf(0xFF06172D.toInt(), 0xFF17466A.toInt(), 0xFFDB8A69.toInt(), 0xFF173B59.toInt(), 0xFF041426.toInt()),
+                floatArrayOf(0f, 0.30f, 0.49f, 0.58f, 1f), Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
             p.shader = null
 
-            // Planet halo and glassy ring.
-            p.shader = RadialGradient(650f, 260f, 270f,
-                intArrayOf(0xFFBDEEFF.toInt(), 0xFF287EB9.toInt(), 0x6635BFFF, 0x0035BFFF),
-                null, Shader.TileMode.CLAMP)
-            canvas.drawCircle(650f, 260f, 270f, p)
+            // Soft dawn glow behind the mountain ridge.
+            p.shader = RadialGradient(455f, 930f, 560f,
+                intArrayOf(0xCCFFD6A0.toInt(), 0x55F6A77D, 0x2239A9D7, 0x0038BFFF),
+                floatArrayOf(0f, 0.28f, 0.62f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawCircle(455f, 930f, 560f, p)
             p.shader = null
-            p.color = 0xFFB7E9FF.toInt()
-            canvas.drawCircle(650f, 260f, 142f, p)
-            p.shader = RadialGradient(610f, 220f, 155f,
-                intArrayOf(0xFFDAF6FF.toInt(), 0xFF4A9ACB.toInt(), 0xFF12385C.toInt()),
+            p.shader = RadialGradient(455f, 920f, 125f,
+                intArrayOf(0xFFFFE7B8.toInt(), 0xFFFFB77E.toInt(), 0x00FFB77E),
                 null, Shader.TileMode.CLAMP)
-            canvas.drawCircle(650f, 260f, 140f, p)
+            canvas.drawCircle(455f, 920f, 125f, p)
             p.shader = null
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = 9f
-            p.color = 0x8879DFFF.toInt()
-            canvas.drawOval(RectF(455f, 225f, 850f, 355f), p)
-            p.style = Paint.Style.FILL
 
-            // Aurora ribbons.
-            p.style = Paint.Style.STROKE
-            p.strokeCap = Paint.Cap.ROUND
-            p.strokeWidth = 34f
-            p.shader = android.graphics.LinearGradient(0f, 360f, width.toFloat(), 620f,
-                intArrayOf(0x0037D8FF, 0x6637D8FF, 0x223A82FF, 0x0037D8FF),
-                null, Shader.TileMode.CLAMP)
-            val aurora = Path().apply {
-                moveTo(-40f, 470f); cubicTo(190f, 270f, 330f, 610f, 590f, 390f)
-                cubicTo(710f, 300f, 790f, 440f, 960f, 340f)
-            }
-            canvas.drawPath(aurora, p)
-            p.shader = null
-            p.strokeWidth = 11f
-            p.color = 0x5538CFFF
-            canvas.drawPath(aurora, p)
-            p.style = Paint.Style.FILL
-
-            // Stars: deterministic placement keeps the wallpaper stable between launches.
-            for (i in 0 until 240) {
+            // Fine stars and atmospheric glints in the upper sky.
+            for (i in 0 until 150) {
                 val x = ((i * 197 + 31) % width).toFloat()
-                val y = ((i * 313 + 47) % 1060).toFloat()
-                val radius = if (i % 13 == 0) 3.2f else if (i % 4 == 0) 2f else 1.15f
-                p.color = if (i % 5 == 0) 0xCCBDEBFF.toInt() else 0x7787CFFF
-                canvas.drawCircle(x, y, radius, p)
+                val y = ((i * 313 + 47) % 760).toFloat()
+                p.color = if (i % 7 == 0) 0x99DDF5FF.toInt() else 0x558BC9E8
+                canvas.drawCircle(x, y, if (i % 9 == 0) 2.2f else 1.1f, p)
             }
 
-            // Distant mountain silhouettes.
-            fun ridge(points: FloatArray, color: Int) {
+            fun mountain(points: FloatArray, color: Int) {
                 val path = Path().apply {
                     moveTo(0f, points[0])
                     var i = 1
@@ -1482,106 +1455,72 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
                 p.color = color
                 canvas.drawPath(path, p)
             }
-            ridge(floatArrayOf(690f, 0f, 500f, 95f, 640f, 170f, 450f, 270f, 690f, 400f, 560f, 560f, 740f, 700f),
-                0xFF102B47.toInt())
-            ridge(floatArrayOf(820f, 0f, 650f, 150f, 800f, 260f, 650f, 390f, 860f, 540f, 720f, 650f, 900f, 800f),
-                0xFF071A31.toInt())
 
-            // Snow highlights on the ridges.
+            // Distant blue mountain range.
+            mountain(floatArrayOf(1110f, 0f, 720f, 810f, 155f, 980f, 280f, 850f, 410f, 1000f,
+                585f, 760f, 720f, 940f, 900f, 790f), 0xFF315B78.toInt())
+            // Main dramatic peaks.
+            mountain(floatArrayOf(1135f, 0f, 670f, 675f, 145f, 1010f, 300f, 825f, 390f, 930f,
+                555f, 650f, 690f, 870f, 790f, 740f, 900f, 920f), 0xFF142F4B.toInt())
+            // Foreground dark slopes.
+            mountain(floatArrayOf(1190f, 0f, 760f, 700f, 590f, 890f, 470f, 1055f, 260f, 910f,
+                95f, 1100f, 0f, 990f), 0xFF091D32.toInt())
+
+            // Snow caps and crisp icy ridgelines.
             p.style = Paint.Style.STROKE
-            p.strokeWidth = 5f
             p.strokeCap = Paint.Cap.ROUND
-            p.color = 0x668BDFFF
+            p.strokeJoin = Paint.Join.ROUND
+            p.strokeWidth = 7f
+            p.color = 0x99D9F2FF.toInt()
             val snow = Path().apply {
-                moveTo(0f, 690f); lineTo(95f, 545f); lineTo(165f, 620f)
-                moveTo(260f, 720f); lineTo(410f, 470f); lineTo(515f, 615f)
-                moveTo(520f, 650f); lineTo(650f, 435f); lineTo(745f, 560f)
+                moveTo(80f, 1010f); lineTo(300f, 825f); lineTo(390f, 930f)
+                moveTo(440f, 990f); lineTo(555f, 650f); lineTo(690f, 870f)
+                moveTo(615f, 890f); lineTo(760f, 700f); lineTo(835f, 835f)
             }
             canvas.drawPath(snow, p)
+            p.strokeWidth = 2.5f
+            p.color = 0x66FFFFFF
+            canvas.drawLine(300f, 825f, 350f, 880f, p)
+            canvas.drawLine(555f, 650f, 600f, 730f, p)
+            canvas.drawLine(760f, 700f, 800f, 765f, p)
             p.style = Paint.Style.FILL
 
-            // Distant glowing city at the waterline.
-            p.color = 0xFF071629.toInt()
-            canvas.drawRect(0f, 1190f, width.toFloat(), 1450f, p)
-            for (i in 0 until 48) {
-                val x = (i * 31f) % width.toFloat()
-                val w = 12f + (i % 4) * 7f
-                val h = 70f + ((i * 47) % 150).toFloat()
-                p.color = if (i % 3 == 0) 0xFF0D3151.toInt() else 0xFF091F38.toInt()
-                canvas.drawRoundRect(RectF(x, 1370f - h, x + w, 1370f), 4f, 4f, p)
-                p.color = if (i % 4 == 0) 0xFF55DFFF.toInt() else 0x8875BFEA.toInt()
-                for (row in 0 until (h / 24).toInt().coerceAtLeast(1)) {
-                    canvas.drawRect(x + 4f, 1380f - h + row * 22f, x + 7f, 1387f - h + row * 22f, p)
-                }
-            }
-
-            // Signature central spire and layered skyline lighting.
-            val tower = Path().apply {
-                moveTo(405f, 1370f); lineTo(426f, 1190f); lineTo(438f, 1105f)
-                lineTo(450f, 1030f); lineTo(462f, 1105f); lineTo(474f, 1190f)
-                lineTo(495f, 1370f); close()
-            }
-            p.shader = android.graphics.LinearGradient(405f, 0f, 495f, 0f,
-                intArrayOf(0xFF07172B.toInt(), 0xFF2A83B0.toInt(), 0xFF0A2947.toInt()),
+            // Lake surface and a long warm reflection from the horizon.
+            p.shader = android.graphics.LinearGradient(0f, 1040f, 0f, height.toFloat(),
+                intArrayOf(0xFF214C68.toInt(), 0xFF0D2B47.toInt(), 0xFF06172B.toInt(), 0xFF020B18.toInt()),
                 null, Shader.TileMode.CLAMP)
-            canvas.drawPath(tower, p)
+            canvas.drawRect(0f, 1030f, width.toFloat(), height.toFloat(), p)
             p.shader = null
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = 3f
-            p.color = 0xFF75E8FF.toInt()
-            canvas.drawPath(tower, p)
-            p.style = Paint.Style.FILL
-            p.color = 0xFFB9F5FF.toInt()
-            canvas.drawCircle(450f, 1040f, 7f, p)
-            p.shader = RadialGradient(450f, 1170f, 180f,
-                intArrayOf(0x8870E8FF.toInt(), 0x2238CFFF, 0x0038CFFF),
+            p.shader = android.graphics.LinearGradient(0f, 1040f, 0f, 1780f,
+                intArrayOf(0x99FFC28F.toInt(), 0x3386D8F4, 0x0064BFE8),
                 null, Shader.TileMode.CLAMP)
-            canvas.drawCircle(450f, 1170f, 180f, p)
+            val reflection = Path().apply {
+                moveTo(420f, 1040f); lineTo(510f, 1040f); lineTo(690f, 1780f); lineTo(230f, 1780f); close()
+            }
+            canvas.drawPath(reflection, p)
             p.shader = null
 
-            // Waterfall and lake reflections.
-            p.shader = android.graphics.LinearGradient(0f, 1370f, 0f, height.toFloat(),
-                intArrayOf(0xFF0A2D4B.toInt(), 0xFF061A30.toInt(), 0xFF020A16.toInt()),
-                null, Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 1370f, width.toFloat(), height.toFloat(), p)
-            p.shader = null
-            p.shader = RadialGradient(450f, 1450f, 420f,
-                intArrayOf(0x6631CFFF, 0x2231CFFF, 0x0031CFFF),
-                null, Shader.TileMode.CLAMP)
-            canvas.drawOval(RectF(20f, 1330f, 880f, 1960f), p)
-            p.shader = null
+            // Fine horizontal ripples and broken light streaks.
             p.style = Paint.Style.STROKE
             p.strokeCap = Paint.Cap.ROUND
-            for (i in 0 until 44) {
-                val x = (i * 83 % width).toFloat()
-                val y = 1420f + (i % 8) * 66f
-                p.strokeWidth = if (i % 7 == 0) 5f else 2f
-                p.color = if (i % 5 == 0) 0x9958DFFF.toInt() else 0x4478BFEA
-                canvas.drawLine(x, y, x + 20f + (i % 6) * 13f, y + 2f, p)
+            for (i in 0 until 86) {
+                val y = 1090f + (i * 19f)
+                val center = 455f + ((i * 47) % 170 - 85)
+                val span = 12f + ((i * 29) % 120)
+                p.strokeWidth = if (i % 11 == 0) 3.2f else 1.25f
+                p.color = when {
+                    i % 9 == 0 -> 0x99FFE0B5.toInt()
+                    i % 4 == 0 -> 0x668ADCF5
+                    else -> 0x3376B8D9
+                }
+                canvas.drawLine(center - span, y, center + span, y + (i % 3 - 1) * 2f, p)
             }
             p.style = Paint.Style.FILL
 
-            // Pink luminous trees frame the lower corners.
-            for (side in 0..1) {
-                val baseX = if (side == 0) 48f else 850f
-                p.color = 0xFF17283B.toInt()
-                p.strokeWidth = 13f
-                p.style = Paint.Style.STROKE
-                canvas.drawLine(baseX, 1530f, baseX + (if (side == 0) 55f else -55f), 1260f, p)
-                p.style = Paint.Style.FILL
-                for (j in 0 until 38) {
-                    val dx = ((j * 37) % 180 - 90).toFloat()
-                    val dy = ((j * 53) % 210 - 100).toFloat()
-                    val radius = 8f + (j % 4) * 2f
-                    p.color = if (j % 3 == 0) 0xCCFF9BCF.toInt() else 0xAAE86EAE.toInt()
-                    canvas.drawCircle(baseX + dx, 1310f + dy, radius, p)
-                }
-            }
-
-            // Vignette keeps app icons readable while leaving the art visible.
-            p.shader = RadialGradient(width / 2f, height / 2f, height * 0.78f,
-                intArrayOf(0x00000000, 0x22010A18, 0x99010814.toInt()),
-                floatArrayOf(0.35f, 0.78f, 1f), Shader.TileMode.CLAMP)
+            // Subtle cyan edge lights frame the scene without obscuring icons.
+            p.shader = RadialGradient(450f, 1050f, 720f,
+                intArrayOf(0x0038CFFF, 0x1138CFFF, 0x77010814),
+                floatArrayOf(0.35f, 0.76f, 1f), Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
             p.shader = null
             return bitmap
