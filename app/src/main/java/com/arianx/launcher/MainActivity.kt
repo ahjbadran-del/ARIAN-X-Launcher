@@ -854,7 +854,7 @@ class MainActivity : Activity() {
             setImageDrawable(NexusGlyphDrawable(glyph))
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = label
-        }, FrameLayout.LayoutParams(70, 70, Gravity.CENTER))
+        }, FrameLayout.LayoutParams(58, 58, Gravity.CENTER))
         tile.addView(iconPlate, LinearLayout.LayoutParams(76, 76).apply {
             setMargins(0, 0, 0, 9)
         })
@@ -1580,7 +1580,7 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
                 // Draw a crisp high-resolution wallpaper locally: no network, no decoding stutter.
                 // Decode the bundled cinematic alpine photograph locally (no network or startup wait).
                 val bitmap = try {
-                    val encoded = context.assets.open("arian_wallpaper.b64")
+                    val encoded = context.assets.open("arian_wallpaper.jpg.b64")
                         .bufferedReader().use { it.readText() }
                     val bytes = Base64.decode(encoded, Base64.DEFAULT)
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: createPremiumWallpaper()
