@@ -11,8 +11,8 @@ android {
         applicationId = "com.arianx.launcher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "2.1.0"
+        versionCode = 7
+        versionName = "3.0.0"
     }
 
     compileOptions {
