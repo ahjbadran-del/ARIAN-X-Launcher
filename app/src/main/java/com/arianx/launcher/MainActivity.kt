@@ -795,9 +795,12 @@ class MainActivity : Activity() {
         storageStatusText = TextView(this).apply {
             text = "--"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
         }
-        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, dp(126), 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
-        row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, 164, 1f).apply { setMargins(3, 2, 3, 2) })
-        row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, 164, 1f).apply { setMargins(3, 2, 3, 2) })
+        val density = resources.displayMetrics.density
+        val metricHeight = (126 * density).toInt()
+        val metricMargin = (3 * density).toInt()
+        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, metricHeight, 1f).apply { setMargins(metricMargin, metricMargin, metricMargin, metricMargin) })
+        row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, metricHeight, 1f).apply { setMargins(metricMargin, metricMargin, metricMargin, metricMargin) })
+        row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, metricHeight, 1f).apply { setMargins(metricMargin, metricMargin, metricMargin, metricMargin) })
         refreshSystemTelemetry()
         return row
     }
