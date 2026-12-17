@@ -1834,10 +1834,14 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
                 // Draw a crisp high-resolution wallpaper locally: no network, no decoding stutter.
                 // Decode the bundled cinematic alpine photograph locally (no network or startup wait).
                 val bitmap = try {
-                    val encoded = context.assets.open("arian_wallpaper.jpg.b64")
-                        .bufferedReader().use { it.readText() }
-                    val bytes = Base64.decode(encoded, Base64.DEFAULT)
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: createPremiumWallpaper()
+                    val bytes = context.assets.open("arian_wallpaper.jpg.b64").use { it.readBytes() }
+                    // The bundled asset is a JPEG binary (despite its legacy .b64 suffix).
+                    // Decode it directly; keep a Base64-text fallback for older bundles.
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: run {
+                        val encoded = String(bytes, Charsets.US_ASCII).trim()
+                        val decoded = Base64.decode(encoded, Base64.DEFAULT)
+                        BitmapFactory.decodeByteArray(decoded, 0, decoded.size)
+                    } ?: createPremiumWallpaper()
                 } catch (_: Exception) {
                     createPremiumWallpaper()
                 }
