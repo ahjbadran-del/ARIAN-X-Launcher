@@ -42,10 +42,10 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private val bg = Color.rgb(7, 15, 29)
-    private val panel = Color.rgb(18, 35, 54)
-    private val cyan = Color.rgb(93, 211, 249)
-    private val silver = Color.rgb(230, 239, 248)
+    private val bg = Color.rgb(9, 5, 12)
+    private val panel = Color.rgb(35, 15, 28)
+    private val cyan = Color.rgb(255, 67, 98)
+    private val silver = Color.rgb(248, 231, 236)
     private lateinit var appList: LinearLayout
     private lateinit var appPager: HorizontalScrollView
     private lateinit var pageIndicator: TextView
@@ -136,8 +136,8 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         fun dp(value: Int): Int = (value * density).toInt()
 
-        window.statusBarColor = Color.rgb(3, 12, 25)
-        window.navigationBarColor = Color.rgb(3, 12, 25)
+        window.statusBarColor = Color.rgb(8, 3, 9)
+        window.navigationBarColor = Color.rgb(8, 3, 9)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -189,19 +189,19 @@ class MainActivity : Activity() {
                 letterSpacing = 0.06f
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
                 setTextColor(silver)
-                setShadowLayer(18f, 0f, dp(2).toFloat(), 0xFF20BFFF.toInt())
+                setShadowLayer(18f, 0f, dp(2).toFloat(), 0xFFFF244D.toInt())
             })
             addView(TextView(this@MainActivity).apply {
-                text = "N E X U S   /   SMART HOME"
+                text = "N E X U S   /   JOKER EDITION"
                 textSize = 9f
                 letterSpacing = 0.16f
                 setTextColor(cyan)
             })
             addView(TextView(this@MainActivity).apply {
-                text = "BLUE  /  SILVER  •  PERSONAL COMMAND SYSTEM"
+                text = "CRIMSON  /  NOIR  •  PERSONAL COMMAND SYSTEM"
                 textSize = 8f
                 letterSpacing = 0.08f
-                setTextColor(0xFF9FC7DD.toInt())
+                setTextColor(0xFFD4A8B4.toInt())
                 setPadding(0, dp(3), 0, 0)
             })
         }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -213,7 +213,7 @@ class MainActivity : Activity() {
             textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(silver)
-            setShadowLayer(10f, 0f, 0f, 0xFF28C8FF.toInt())
+            setShadowLayer(10f, 0f, 0f, 0xFFFF315B.toInt())
             setPadding(dp(8), dp(8), dp(3), dp(8))
         })
         homeBody.addView(brandHeader)
@@ -237,7 +237,7 @@ class MainActivity : Activity() {
             text = "LOCAL TIME  /  SYSTEM STATUS"
             textSize = 8f
             letterSpacing = 0.16f
-            setTextColor(0xFFBDEEFF.toInt())
+            setTextColor(0xFFFFD9E1.toInt())
         })
         clockText = TextView(this).apply {
             text = "--:--"
@@ -251,7 +251,7 @@ class MainActivity : Activity() {
         persianDateText = TextView(this).apply {
             text = "تاریخ شمسی"
             textSize = 11f
-            setTextColor(0xFFBDEEFF.toInt())
+            setTextColor(0xFFFFD9E1.toInt())
             maxLines = 1
         }
         gregorianDateText = TextView(this).apply {
@@ -285,7 +285,7 @@ class MainActivity : Activity() {
             textSize = 29f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(0xFF8AF1FF.toInt())
+            setTextColor(0xFFFF6B86.toInt())
             setShadowLayer(15f, 0f, 0f, 0xFF19C8FF.toInt())
         })
         batteryText = TextView(this).apply {
@@ -301,7 +301,7 @@ class MainActivity : Activity() {
             textSize = 7f
             letterSpacing = 0.14f
             gravity = Gravity.CENTER
-            setTextColor(0xFFBDEEFF.toInt())
+            setTextColor(0xFFFFD9E1.toInt())
         })
         heroContent.addView(batteryInstrument, LinearLayout.LayoutParams(dp(100), dp(100)).apply {
             setMargins(dp(8), 0, 0, 0)
@@ -392,7 +392,7 @@ class MainActivity : Activity() {
             text = "به چپ بکش  ←  برنامه‌ها  •  مرکز فرماندهی"
             textSize = 9f
             gravity = Gravity.CENTER
-            setTextColor(0xFF9BC8DF.toInt())
+            setTextColor(0xFFD2A0B1.toInt())
             setPadding(0, dp(7), 0, dp(7))
         })
         pageStrip.addView(homeScroll, LinearLayout.LayoutParams(dp(360), -1))
@@ -406,7 +406,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(3), dp(6), dp(3), dp(10))
             addView(TextView(this@MainActivity).apply {
-                text = "ARIAN X  /  LIBRARY"
+                text = "ARIAN X  /  BLACK LABEL LIBRARY"
                 textSize = 19f
                 letterSpacing = 0.06f
                 typeface = Typeface.DEFAULT_BOLD
@@ -423,7 +423,7 @@ class MainActivity : Activity() {
             addView(TextView(this@MainActivity).apply {
                 text = "جست‌وجو، دسته‌بندی و دسترسی سریع"
                 textSize = 10f
-                setTextColor(0xFF9FC7DD.toInt())
+                setTextColor(0xFFD4A8B4.toInt())
                 gravity = Gravity.RIGHT
             })
         })
@@ -543,14 +543,14 @@ class MainActivity : Activity() {
                     addView(TextView(this@MainActivity).apply {
                         text = "سامانه یکپارچه مدیریت گوشی"
                         textSize = 10f
-                        setTextColor(0xFFB8D9EA.toInt())
+                        setTextColor(0xFFE3C4CC.toInt())
                         gravity = Gravity.RIGHT
                     })
                     addView(TextView(this@MainActivity).apply {
                         text = "CORE SYSTEM  •  ALL MODULES READY"
                         textSize = 7f
                         letterSpacing = 0.05f
-                        setTextColor(0xFF8DEBFF.toInt())
+                        setTextColor(0xFFFFB8C6.toInt())
                         setPadding(0, dp(8), 0, 0)
                     })
                 }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -615,19 +615,19 @@ class MainActivity : Activity() {
             TextView(this@MainActivity).apply {
                 text = "●"
                 textSize = 22f
-                setTextColor(0xFF65E6C1.toInt())
-                setShadowLayer(12f, 0f, 0f, 0xFF65E6C1.toInt())
+                setTextColor(0xFFFF7A94.toInt())
+                setShadowLayer(12f, 0f, 0f, 0xFFFF7A94.toInt())
             }
         }
         toolsBody.addView(systemStatus, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, dp(9), 0, dp(10))
         })
         toolsBody.addView(TextView(this).apply {
-            text = "ARIAN X  •  BLUE / SILVER  •  VERSION 3.1"
+            text = "ARIAN X  •  JOKER / NOIR  •  VERSION 3.4"
             textSize = 8f
             letterSpacing = 0.12f
             gravity = Gravity.CENTER
-            setTextColor(0xFF8FB6CD.toInt())
+            setTextColor(0xFFC29AAA.toInt())
             setPadding(0, dp(9), 0, dp(10))
         })
         val toolsScroll = ScrollView(this).apply {
@@ -696,7 +696,7 @@ class MainActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "ARIAN X"
             gravity = Gravity.CENTER
-            setTextColor(0xFF819AAF.toInt())
+            setTextColor(0xFFA17D8B.toInt())
             textSize = 8f
             letterSpacing = 0.18f
             setPadding(0, dp(2), 0, 0)
@@ -893,20 +893,20 @@ class MainActivity : Activity() {
                 textSize = 8f
                 letterSpacing = 0.18f
                 typeface = Typeface.create("sans-serif-bold", Typeface.NORMAL)
-                setTextColor(0xFF8DEBFF.toInt())
+                setTextColor(0xFFFFB8C6.toInt())
             })
             addView(TextView(this@MainActivity).apply {
                 text = "هسته مرکزی آرین"
                 textSize = 17f
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
                 setTextColor(Color.WHITE)
-                setShadowLayer(9f, 0f, 0f, 0xFF28C8FF.toInt())
+                setShadowLayer(9f, 0f, 0f, 0xFFFF315B.toInt())
                 setPadding(0, px(4), 0, 0)
             })
             addView(TextView(this@MainActivity).apply {
                 text = "پایش زنده  •  رابط فرماندهی"
                 textSize = 9f
-                setTextColor(0xFFBDEEFF.toInt())
+                setTextColor(0xFFFFD9E1.toInt())
                 setPadding(0, px(2), 0, 0)
             })
             val status = TextView(this@MainActivity).apply {
@@ -924,7 +924,7 @@ class MainActivity : Activity() {
             text = "SYSTEM MATRIX     •     360°"
             textSize = 7f
             letterSpacing = 0.13f
-            setTextColor(0xFF8CCDE7.toInt())
+            setTextColor(0xFFD9A2B0.toInt())
             setPadding(px(12), 0, px(12), px(9))
         }
         panel.addView(footer, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.LEFT))
@@ -944,7 +944,7 @@ class MainActivity : Activity() {
         }
         val accent = View(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(0x0038DFFF, 0xFF65DFFF.toInt(), 0x0038DFFF)).apply { cornerRadius = 4f }
+                intArrayOf(0x0038DFFF, 0xFFFF3F68.toInt(), 0x0038DFFF)).apply { cornerRadius = 4f }
         }
         tile.addView(accent, LinearLayout.LayoutParams(-1, 3).apply { setMargins(10, 0, 10, 7) })
         val iconPlate = FrameLayout(this).apply {
@@ -982,14 +982,14 @@ class MainActivity : Activity() {
 
     private fun iconHaloSurface(): Drawable {
         val chromeRim = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFFFFFFFF.toInt(), 0xFF8DEBFF.toInt(), 0xFF1B5F8A.toInt(), 0xFF07172C.toInt())).apply {
+            intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFB8C6.toInt(), 0xFF1B5F8A.toInt(), 0xFF100912.toInt())).apply {
             cornerRadius = 25f
-            setStroke(2, 0xFFE2FAFF.toInt())
+            setStroke(2, 0xFFFFC5D0.toInt())
         }
         val darkCore = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xFF163F5E.toInt(), 0xFF061426.toInt())).apply {
+            intArrayOf(0xFF351B2A.toInt(), 0xFF061426.toInt())).apply {
             cornerRadius = 21f
-            setStroke(1, 0xFF63DFFF.toInt())
+            setStroke(1, 0xFFFF476A.toInt())
         }
         val topSheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(0x88E7FBFF.toInt(), 0x2284DFFF.toInt(), 0x00000000)).apply { cornerRadius = 19f }
@@ -1001,38 +1001,38 @@ class MainActivity : Activity() {
 
     /** Shared lightweight titanium-glass material; gradients and strokes only. */
     /** Deep titanium glass with a brushed-metal rim, dark translucent core and cyan edge light. */
+    /** Joker noir glass: smoked obsidian, bruised-plum depth and restrained crimson edge light. */
     private fun premiumGlass(radius: Float, variant: Int = 0): Drawable {
-        // Layered titanium: bright machined rim, deep blue glass, top reflection and lower neon edge.
         val rim = when (variant) {
-            1 -> intArrayOf(0xFFFFFFFF.toInt(), 0xFFB9F2FF.toInt(), 0xFF397FA8.toInt(), 0xFF0A2038.toInt())
-            2 -> intArrayOf(0xFFF0FCFF.toInt(), 0xFF8DDBF4.toInt(), 0xFF286D96.toInt(), 0xFF071A30.toInt())
-            3 -> intArrayOf(0xFFEAFBFF.toInt(), 0xFF76D2F2.toInt(), 0xFF205D84.toInt(), 0xFF06172C.toInt())
-            4 -> intArrayOf(0xFFBDEEFF.toInt(), 0xFF4D9BC4.toInt(), 0xFF153D5C.toInt(), 0xFF041426.toInt())
-            5 -> intArrayOf(0xFFFFFFFF.toInt(), 0xFF9DEBFF.toInt(), 0xFF347EA7.toInt(), 0xFF07182D.toInt())
-            6 -> intArrayOf(0xFFE7FAFF.toInt(), 0xFF79D8F7.toInt(), 0xFF24658D.toInt(), 0xFF041426.toInt())
-            else -> intArrayOf(0xFFE8FAFF.toInt(), 0xFF83D7F2.toInt(), 0xFF245E82.toInt(), 0xFF06172B.toInt())
+            1 -> intArrayOf(0xFFFFE0E7.toInt(), 0xFFC66A83.toInt(), 0xFF64243F.toInt(), 0xFF10070F.toInt())
+            2 -> intArrayOf(0xFFFFD4DE.toInt(), 0xFFB45B77.toInt(), 0xFF552039.toInt(), 0xFF0B060D.toInt())
+            3 -> intArrayOf(0xFFFFE7EC.toInt(), 0xFFD17C91.toInt(), 0xFF71304B.toInt(), 0xFF10070F.toInt())
+            4 -> intArrayOf(0xFFFFC9D5.toInt(), 0xFF9B4863.toInt(), 0xFF42192E.toInt(), 0xFF08050B.toInt())
+            5 -> intArrayOf(0xFFFFE2E9.toInt(), 0xFFC56C86.toInt(), 0xFF6B2944.toInt(), 0xFF0B060D.toInt())
+            6 -> intArrayOf(0xFFFFD7E0.toInt(), 0xFFAD536D.toInt(), 0xFF4C1D34.toInt(), 0xFF09050B.toInt())
+            else -> intArrayOf(0xFFFFDCE4.toInt(), 0xFFB75E78.toInt(), 0xFF59223A.toInt(), 0xFF0B060D.toInt())
         }
         val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR, rim).apply {
             cornerRadius = radius
-            setStroke(2, 0xFFE2FAFF.toInt())
+            setStroke(2, 0xFFFFD9E2.toInt())
         }
         val inner = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xF04A91B0.toInt(), 0xE9276688.toInt(), 0xF0082037.toInt())).apply {
+            intArrayOf(0xF05B2A42.toInt(), 0xE9341A2D.toInt(), 0xF008070D.toInt())).apply {
             cornerRadius = (radius - 3f).coerceAtLeast(4f)
-            setStroke(1, 0xAA8BEAFF.toInt())
+            setStroke(1, 0xAAFF8198.toInt())
         }
         val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0x88E8FBFF.toInt(), 0x337CEBFF.toInt(), 0x00000000)).apply {
+            intArrayOf(0x88FFF0F3.toInt(), 0x44FF5474.toInt(), 0x00000000)).apply {
             cornerRadius = (radius - 5f).coerceAtLeast(3f)
         }
         val lowerEdge = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(0x8872E8FF.toInt(), 0x0038CFFF)).apply {
+            intArrayOf(0x99FF315B.toInt(), 0x003A0A1B)).apply {
             cornerRadius = (radius - 5f).coerceAtLeast(3f)
         }
         val innerHighlight = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(0x33FFFFFF, 0x00000000)).apply {
             cornerRadius = (radius - 8f).coerceAtLeast(2f)
-            setStroke(1, 0x448EF2FF.toInt())
+            setStroke(1, 0x66FFC0CD)
         }
         return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner, sheen, lowerEdge, innerHighlight)).apply {
             setLayerInset(1, 3, 3, 3, 3)
@@ -1048,9 +1048,9 @@ class MainActivity : Activity() {
         val states = StateListDrawable()
         states.addState(intArrayOf(android.R.attr.state_pressed),
             GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF4D9BC0.toInt(), 0xFF123653.toInt())).apply {
+                intArrayOf(0xFF8D405B.toInt(), 0xFF123653.toInt())).apply {
                 cornerRadius = radius.toFloat()
-                setStroke(2, 0xFFB5F4FF.toInt())
+                setStroke(2, 0xFFFFC3D0.toInt())
             })
         states.addState(intArrayOf(), premiumGlass(radius.toFloat(), 0))
         return states
@@ -1396,10 +1396,10 @@ class MainActivity : Activity() {
 
     private fun premiumDock() = GradientDrawable(
         GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(113, 150, 182), Color.rgb(31, 62, 94), Color.rgb(4, 13, 27))
+        intArrayOf(Color.rgb(112, 55, 76), Color.rgb(38, 17, 31), Color.rgb(7, 4, 9))
     ).apply {
         cornerRadius = 30f
-        setStroke(2, Color.rgb(117, 220, 255))
+        setStroke(2, Color.rgb(255, 92, 123))
     }
 
     private fun dockTileSurface(): Drawable = premiumGlass(24f, 6)
@@ -1417,7 +1417,7 @@ class MainActivity : Activity() {
             cornerRadius = radius.toFloat(); setStroke(2, cyan)
         }
         val normal = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF8FDDF8.toInt(), 0xFF315F83.toInt(), 0xFF07172C.toInt())).apply {
+            intArrayOf(0xFFD18B9D.toInt(), 0xFF5B2941.toInt(), 0xFF100912.toInt())).apply {
             cornerRadius = radius.toFloat(); setStroke(2, Color.rgb(112, 221, 255))
         }
         states.addState(intArrayOf(android.R.attr.state_pressed), pressed)
@@ -1463,9 +1463,9 @@ private class NexusGlassDrawable(
         val save = canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(inner, radius, radius, Path.Direction.CW) })
         val colors = when (tone) {
-            2 -> intArrayOf(0xFF285A7D.toInt(), 0xFF153653.toInt(), 0xFF06172B.toInt())
-            3 -> intArrayOf(0xFF579FC5.toInt(), 0xFF19496D.toInt(), 0xFF06172B.toInt())
-            else -> intArrayOf(0xFF68B4D8.toInt(), 0xFF17466A.toInt(), 0xFF06172B.toInt())
+            2 -> intArrayOf(0xFF49223B.toInt(), 0xFF241321.toInt(), 0xFF09060D.toInt())
+            3 -> intArrayOf(0xFF8E3B58.toInt(), 0xFF391B2E.toInt(), 0xFF09060D.toInt())
+            else -> intArrayOf(0xFF7D3554.toInt(), 0xFF2A1427.toInt(), 0xFF09060D.toInt())
         }
         fill.shader = android.graphics.LinearGradient(r.left, r.top, r.right * 0.72f, r.bottom, colors, null, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(inner, radius, radius, fill)
@@ -1509,30 +1509,30 @@ private class NexusGlyphDrawable(private val kind: String) : Drawable() {
 
         paint.style = Paint.Style.FILL
         paint.shader = RadialGradient(38f, 28f, 86f,
-            intArrayOf(0xFF4A9BC4.toInt(), 0xFF123957.toInt(), 0xFF06172B.toInt()),
+            intArrayOf(0xFF6D294B.toInt(), 0xFF28162C.toInt(), 0xFF09060D.toInt()),
             null, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(RectF(5f, 5f, 95f, 95f), 25f, 25f, paint)
         paint.shader = null
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 3.2f
-        paint.color = 0xFF70E5FF.toInt()
+        paint.color = 0xFFFF3F68.toInt()
         canvas.drawRoundRect(RectF(5f, 5f, 95f, 95f), 25f, 25f, paint)
         paint.strokeWidth = 1.6f
         paint.color = 0x997DEBFF.toInt()
         canvas.drawRoundRect(RectF(10f, 10f, 90f, 90f), 21f, 21f, paint)
 
         paint.strokeWidth = 6f
-        paint.color = 0xFFE5F8FF.toInt()
+        paint.color = 0xFFFFE6EC.toInt()
         when (kind) {
             "control" -> {
                 listOf(30f, 50f, 70f).forEachIndexed { index, y ->
                     canvas.drawLine(23f, y, 77f, y, paint)
                     val x = listOf(42f, 61f, 35f)[index]
                     paint.style = Paint.Style.FILL
-                    paint.color = 0xFF55DFFF.toInt()
+                    paint.color = 0xFFFF315B.toInt()
                     canvas.drawCircle(x, y, 7f, paint)
                     paint.style = Paint.Style.STROKE
-                    paint.color = 0xFFE5F8FF.toInt()
+                    paint.color = 0xFFFFE6EC.toInt()
                 }
             }
             "settings" -> {
@@ -1552,7 +1552,7 @@ private class NexusGlyphDrawable(private val kind: String) : Drawable() {
                 canvas.drawRoundRect(RectF(31f, 23f, 48f, 33f), 4f, 4f, paint)
                 canvas.drawCircle(51f, 53f, 15f, paint)
                 paint.style = Paint.Style.FILL
-                paint.color = 0xFF55DFFF.toInt()
+                paint.color = 0xFFFF315B.toInt()
                 canvas.drawCircle(51f, 53f, 8f, paint)
             }
             "calendar" -> {
@@ -1563,9 +1563,9 @@ private class NexusGlyphDrawable(private val kind: String) : Drawable() {
                 paint.strokeWidth = 4f
                 for (x in listOf(35f, 50f, 65f)) for (y in listOf(51f, 65f)) {
                     paint.style = Paint.Style.FILL
-                    paint.color = 0xFF65DFFF.toInt()
+                    paint.color = 0xFFFF3F68.toInt()
                     canvas.drawCircle(x, y, 3.2f, paint)
-                    paint.color = 0xFFE5F8FF.toInt()
+                    paint.color = 0xFFFFE6EC.toInt()
                 }
             }
             "shield" -> {
@@ -1684,15 +1684,15 @@ private class NexusRadarView(context: android.content.Context) : View(context) {
             val x = cx + kotlin.math.cos(angle).toFloat() * nr
             val y = cy + kotlin.math.sin(angle).toFloat() * nr
             paint.style = Paint.Style.FILL
-            paint.color = 0xFF8AF2FF.toInt()
-            paint.setShadowLayer(10f * density, 0f, 0f, 0xFF2BCFFF.toInt())
+            paint.color = 0xFFFF6B86.toInt()
+            paint.setShadowLayer(10f * density, 0f, 0f, 0xFFFF315B.toInt())
             canvas.drawCircle(x, y, (3.2f + (index % 2) * 1.3f) * density, paint)
             paint.clearShadowLayer()
         }
 
         paint.style = Paint.Style.FILL
         paint.shader = RadialGradient(cx, cy, radius * 0.28f,
-            intArrayOf(0xFFE9FFFF.toInt(), 0xFF43DFFF.toInt(), 0xFF0B3C65.toInt()),
+            intArrayOf(0xFFE9FFFF.toInt(), 0xFFFF315B.toInt(), 0xFF5A203B.toInt()),
             null, Shader.TileMode.CLAMP)
         canvas.drawCircle(cx, cy, radius * 0.24f, paint)
         paint.shader = null
@@ -1705,7 +1705,7 @@ private class NexusRadarView(context: android.content.Context) : View(context) {
         paint.textAlign = Paint.Align.LEFT
         paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         paint.textSize = 8f * density
-        paint.color = 0xFF79DDF7.toInt()
+        paint.color = 0xFFFF9BAD.toInt()
         canvas.drawText("SIGNAL  98.7%", width * 0.57f, height * 0.67f, paint)
         canvas.drawText("NODES   04 / 04", width * 0.57f, height * 0.77f, paint)
         paint.color = 0xFFB9EFFF.toInt()
@@ -1732,19 +1732,19 @@ private class NexusOrbView(context: android.content.Context) : View(context) {
             null, Shader.TileMode.CLAMP)
         canvas.drawCircle(cx, cy, r * 1.28f, p)
         p.shader = null
-        p.color = 0xFF071A30.toInt()
+        p.color = 0xFF100911.toInt()
         canvas.drawCircle(cx, cy, r * 0.91f, p)
         p.style = Paint.Style.STROKE
         p.strokeWidth = r * 0.065f
-        p.color = 0xFFBCEEFF.toInt()
+        p.color = 0xFFFFD2DA.toInt()
         canvas.drawCircle(cx, cy, r * 0.86f, p)
         p.strokeWidth = r * 0.025f
-        p.color = 0xFF43C9F4.toInt()
+        p.color = 0xFFC64A77.toInt()
         canvas.drawCircle(cx, cy, r * 0.72f, p)
         ring.set(cx - r * 0.65f, cy - r * 0.65f, cx + r * 0.65f, cy + r * 0.65f)
         p.strokeWidth = r * 0.095f
         p.strokeCap = Paint.Cap.ROUND
-        p.color = 0xFF68E4FF.toInt()
+        p.color = 0xFFFF315B.toInt()
         canvas.drawArc(ring, -92f, 268f, false, p)
         p.strokeWidth = r * 0.035f
         p.color = 0x99E7FAFF.toInt()
@@ -1764,7 +1764,7 @@ private class NexusOrbView(context: android.content.Context) : View(context) {
         }
         p.style = Paint.Style.FILL
         p.shader = RadialGradient(cx - r * 0.2f, cy - r * 0.25f, r,
-            intArrayOf(0xFF75E8FF.toInt(), 0xFF14547A.toInt(), 0xFF06162B.toInt()),
+            intArrayOf(0xFF75E8FF.toInt(), 0xFF4B1D36.toInt(), 0xFF06162B.toInt()),
             null, Shader.TileMode.CLAMP)
         canvas.drawCircle(cx, cy, r * 0.57f, p)
         p.shader = null
@@ -1772,11 +1772,11 @@ private class NexusOrbView(context: android.content.Context) : View(context) {
         p.textAlign = Paint.Align.CENTER
         p.typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
         p.textSize = r * 0.56f
-        p.setShadowLayer(r * 0.2f, 0f, 0f, 0xFF36D7FF.toInt())
+        p.setShadowLayer(r * 0.2f, 0f, 0f, 0xFFFF2455.toInt())
         canvas.drawText("NX", cx, cy + r * 0.18f, p)
         p.clearShadowLayer()
         p.textSize = r * 0.13f
-        p.color = 0xFFBDEEFF.toInt()
+        p.color = 0xFFFFD9E1.toInt()
         canvas.drawText("CORE", cx, cy + r * 0.40f, p)
         p.color = Color.WHITE
         p.style = Paint.Style.FILL
@@ -1803,14 +1803,14 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
         canvas.restoreToCount(save)
         paint.shader = null
         paint.color = when (variant) {
-            1 -> 0x42081A2C.toInt()
-            2 -> 0x50061426.toInt()
-            else -> 0x39061426.toInt()
+            1 -> 0x7204000A
+            2 -> 0x78030008
+            else -> 0x6804000A
         }
         canvas.drawRect(b, paint)
         paint.shader = android.graphics.LinearGradient(
             0f, 0f, 0f, b.height().toFloat(),
-            intArrayOf(0x2213BFFF.toInt(), 0x080B2440, 0x55030B18.toInt()),
+            intArrayOf(0x33FF315B, 0x180A0610, 0x88030008.toInt()),
             null, Shader.TileMode.CLAMP
         )
         canvas.drawRect(b, paint)
@@ -1856,7 +1856,7 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
 
             // Cinematic alpine dawn: cool blue sky, warm horizon, layered snowy peaks and a reflective lake.
             p.shader = android.graphics.LinearGradient(0f, 0f, 0f, height.toFloat(),
-                intArrayOf(0xFF06172D.toInt(), 0xFF17466A.toInt(), 0xFFDB8A69.toInt(), 0xFF173B59.toInt(), 0xFF041426.toInt()),
+                intArrayOf(0xFF06172D.toInt(), 0xFF2A1427.toInt(), 0xFFDB8A69.toInt(), 0xFF173B59.toInt(), 0xFF041426.toInt()),
                 floatArrayOf(0f, 0.30f, 0.49f, 0.58f, 1f), Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
             p.shader = null
@@ -1928,7 +1928,7 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
 
             // Lake surface and a long warm reflection from the horizon.
             p.shader = android.graphics.LinearGradient(0f, 1040f, 0f, height.toFloat(),
-                intArrayOf(0xFF214C68.toInt(), 0xFF0D2B47.toInt(), 0xFF06172B.toInt(), 0xFF020B18.toInt()),
+                intArrayOf(0xFF214C68.toInt(), 0xFF0D2B47.toInt(), 0xFF09060D.toInt(), 0xFF020B18.toInt()),
                 null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 1030f, width.toFloat(), height.toFloat(), p)
             p.shader = null
