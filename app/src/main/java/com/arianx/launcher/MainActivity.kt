@@ -1,6 +1,7 @@
 package com.arianx.launcher
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.IntentFilter
@@ -21,6 +22,10 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.icu.text.SimpleDateFormat
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Environment
+import android.os.StatFs
 import android.icu.util.Calendar
 import android.icu.util.ULocale
 import android.os.BatteryManager
@@ -50,6 +55,9 @@ class MainActivity : Activity() {
     private lateinit var persianDateText: TextView
     private lateinit var gregorianDateText: TextView
     private lateinit var batteryText: TextView
+    private lateinit var networkStatusText: TextView
+    private lateinit var memoryStatusText: TextView
+    private lateinit var storageStatusText: TextView
     private lateinit var drawerToggle: Button
     private var remoteConfig = ArianRemoteConfig()
     private var selected = "همه"
@@ -75,6 +83,7 @@ class MainActivity : Activity() {
                 persianDateText.text = fa.format(now)
                 gregorianDateText.text = java.text.SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH).format(now)
                 updateBattery()
+                refreshSystemTelemetry()
             }
             clockHandler.postDelayed(this, 60_000)
         }
@@ -217,6 +226,9 @@ class MainActivity : Activity() {
         utilities.addView(actionButton("مرکز کنترل") { showControlCenter() })
         utilities.addView(actionButton("تنظیمات لانچر") { showLauncherSettings() })
         content.addView(utilities)
+        content.addView(buildTelemetryRow(), LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, 5, 0, 4)
+        })
 
         content.addView(sectionTitle("منتخب‌ها"))
         favoritesList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -370,12 +382,12 @@ class MainActivity : Activity() {
         toolsBody.addView(sectionTitle("اتصال و دسترسی"))
         val toolGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val toolItems = listOf(
-            Triple("⌘", "مرکز کنترل", "شبکه، صدا و نمایشگر"),
-            Triple("⚙", "تنظیمات لانچر", "شخصی‌سازی محیط"),
-            Triple("◉", "دوربین", "ثبت تصویر"),
-            Triple("▦", "تقویم", "برنامه روزانه"),
-            Triple("⌁", "V2Box", "اتصال امن"),
-            Triple("✎", "یادداشت", "یادداشت‌های سریع")
+            Triple("🎛️", "مرکز کنترل", "شبکه، صدا و نمایشگر"),
+            Triple("⚙️", "تنظیمات لانچر", "شخصی‌سازی محیط"),
+            Triple("📷", "دوربین", "ثبت تصویر"),
+            Triple("🗓️", "تقویم", "برنامه روزانه"),
+            Triple("🔐", "V2Box", "اتصال امن"),
+            Triple("📝", "یادداشت", "یادداشت‌های سریع")
         )
         toolItems.chunked(2).forEach { pair ->
             val toolRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -520,12 +532,13 @@ class MainActivity : Activity() {
     }
 
     private fun showControlCenter() {
-        val labels = arrayOf("وای‌فای و شبکه", "بلوتوث", "روشنایی نمایشگر", "صدا", "تنظیمات اصلی گوشی")
+        val labels = arrayOf("وای‌فای و شبکه", "بلوتوث", "روشنایی نمایشگر", "صدا", "باتری و مصرف انرژی", "تنظیمات اصلی گوشی")
         val actions = arrayOf(
             android.provider.Settings.ACTION_WIFI_SETTINGS,
             android.provider.Settings.ACTION_BLUETOOTH_SETTINGS,
             android.provider.Settings.ACTION_DISPLAY_SETTINGS,
             android.provider.Settings.ACTION_SOUND_SETTINGS,
+            android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS,
             android.provider.Settings.ACTION_SETTINGS
         )
         AlertDialog.Builder(this).setTitle("مرکز کنترل").setItems(labels) { _, which ->
@@ -546,6 +559,65 @@ class MainActivity : Activity() {
         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
         if (level >= 0 && scale > 0) batteryText.text = "باتری ${level * 100 / scale}%"
+    }
+
+    private fun buildTelemetryRow(): View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun metric(icon: String, title: String, value: TextView): View = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(5, 9, 5, 9)
+            background = glassPanel(15)
+            addView(TextView(this@MainActivity).apply {
+                text = icon; textSize = 17f; gravity = Gravity.CENTER
+                setTextColor(cyan)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = title; textSize = 8f; letterSpacing = 0.08f
+                setTextColor(0xFF9BC8E0.toInt()); gravity = Gravity.CENTER
+            })
+            addView(value)
+        }
+        networkStatusText = TextView(this).apply {
+            text = "در حال بررسی"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
+            maxLines = 1
+        }
+        memoryStatusText = TextView(this).apply {
+            text = "--"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
+        }
+        storageStatusText = TextView(this).apply {
+            text = "--"; textSize = 10f; setTextColor(silver); gravity = Gravity.CENTER
+        }
+        row.addView(metric("◉", "شبکه", networkStatusText), LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("▤", "حافظه RAM", memoryStatusText), LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(3, 2, 3, 2) })
+        row.addView(metric("▣", "فضای ذخیره", storageStatusText), LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(3, 2, 3, 2) })
+        refreshSystemTelemetry()
+        return row
+    }
+
+    private fun refreshSystemTelemetry() {
+        if (!::networkStatusText.isInitialized) return
+        val connectivity = getSystemService(CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val capabilities = connectivity?.activeNetwork?.let { connectivity.getNetworkCapabilities(it) }
+        networkStatusText.text = when {
+            capabilities == null -> "آفلاین"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "داده همراه"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+            else -> "متصل"
+        }
+        val manager = getSystemService(ACTIVITY_SERVICE) as? ActivityManager
+        val memory = ActivityManager.MemoryInfo()
+        manager?.getMemoryInfo(memory)
+        val usedRam = if (memory.totalMem > 0) ((memory.totalMem - memory.availMem) * 100 / memory.totalMem).toInt() else -1
+        memoryStatusText.text = if (usedRam >= 0) "${usedRam}٪ مصرف" else "--"
+        try {
+            val stat = StatFs(Environment.getDataDirectory().path)
+            val total = stat.totalBytes.toDouble()
+            val free = stat.availableBytes.toDouble()
+            val used = if (total > 0) ((total - free) * 100 / total).toInt() else -1
+            storageStatusText.text = if (used >= 0) "${used}٪ مصرف" else "--"
+        } catch (_: Exception) { storageStatusText.text = "--" }
     }
 
     private fun sectionTitle(value: String) = LinearLayout(this).apply {
@@ -578,37 +650,57 @@ class MainActivity : Activity() {
 
     private fun dashboardTile(glyph: String, label: String, subtitle: String, action: () -> Unit): View {
         val tile = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(14, 8, 12, 8)
-            background = glassPanel(18)
-            elevation = 10f
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(10, 12, 10, 10)
+            background = premiumTileSurface()
+            elevation = 14f
             isClickable = true
             isFocusable = true
+            clipToOutline = true
         }
         val iconPlate = TextView(this).apply {
-            text = glyph; textSize = 27f; gravity = Gravity.CENTER
-            setTextColor(cyan)
-            setShadowLayer(12f, 0f, 0f, 0xAA38CFFF.toInt())
-            background = rounded(0x553A91B8, 14)
+            text = glyph; textSize = 35f; gravity = Gravity.CENTER
+            includeFontPadding = false
+            setTextColor(silver)
+            setShadowLayer(14f, 0f, 0f, 0xCC38CFFF.toInt())
+            background = rounded(0x663A91B8, 18)
         }
-        tile.addView(iconPlate, LinearLayout.LayoutParams(58, 58).apply {
-            setMargins(0, 0, 12, 0)
+        tile.addView(iconPlate, LinearLayout.LayoutParams(66, 66).apply {
+            setMargins(0, 0, 0, 9)
         })
-        tile.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(TextView(this@MainActivity).apply {
-                text = label; textSize = 13f; typeface = Typeface.DEFAULT_BOLD
-                setTextColor(silver); maxLines = 1
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = subtitle; textSize = 9.5f; setTextColor(0xFF9ABCD2.toInt())
-                maxLines = 1; setPadding(0, 3, 0, 0)
-            })
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        tile.setOnClickListener { action() }
+        tile.addView(TextView(this).apply {
+            text = label; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(silver); gravity = Gravity.CENTER; maxLines = 1
+        })
+        tile.addView(TextView(this).apply {
+            text = subtitle; textSize = 10f; setTextColor(0xFFB7D7EA.toInt())
+            gravity = Gravity.CENTER; maxLines = 1; setPadding(0, 4, 0, 0)
+        })
+        tile.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> view.animate().scaleX(0.975f).scaleY(0.975f).setDuration(90).start()
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> view.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
+            }
+            false
+        }
+        tile.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); action() }
         return tile
+    }
+
+    private fun premiumTileSurface(): Drawable {
+        val edge = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFF9CEBFF.toInt(), 0xFF286E9B.toInt(), 0xFF07172B.toInt())).apply {
+            cornerRadius = 22f
+            setStroke(2, 0xFF77DFFF.toInt())
+        }
+        val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xCC397CA7.toInt(), 0xCC163B5B.toInt(), 0xF006172B.toInt())).apply {
+            cornerRadius = 19f
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(edge, glass)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+        }
     }
 
     private fun glassButton(radius: Int) = GradientDrawable(
@@ -674,6 +766,9 @@ class MainActivity : Activity() {
 
     // صفحه‌بندی افقی فهرست برنامه‌ها؛ ۱۶ برنامه در هر صفحه
     private fun renderGrid(container: LinearLayout, items: List<AppEntry>, compact: Boolean) {
+        val previousPage = if (!compact && ::appPager.isInitialized) {
+            (appPager.scrollX / appPager.width.coerceAtLeast(1)).coerceAtLeast(0)
+        } else 0
         container.removeAllViews()
         if (compact) {
             items.chunked(2).forEach { pair ->
@@ -712,8 +807,9 @@ class MainActivity : Activity() {
                 }
             }
             appList.requestLayout()
-            appPager.scrollTo(0, 0)
-            updatePageIndicator(0)
+            val targetPage = previousPage.coerceIn(0, (appList.childCount - 1).coerceAtLeast(0))
+            appPager.scrollTo(targetPage * viewport, 0)
+            updatePageIndicator(appPager.scrollX)
         }
     }
 
@@ -765,12 +861,11 @@ class MainActivity : Activity() {
             setOnClickListener { toggleFavorite(app.packageName); renderApps() }
         }, LinearLayout.LayoutParams(24, -1))
         tile.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
         }
         tile.setOnLongClickListener {
-            toggleFavorite(app.packageName)
-            renderApps()
-            Toast.makeText(this, if (favorites.contains(app.packageName)) "به منتخب‌ها اضافه شد" else "از منتخب‌ها حذف شد", Toast.LENGTH_SHORT).show()
+            showAppActions(app)
             true
         }
         return tile
@@ -827,6 +922,31 @@ class MainActivity : Activity() {
             true
         }
         return tile
+    }
+
+    private fun showAppActions(app: AppEntry) {
+        val isFavorite = favorites.contains(app.packageName)
+        val options = arrayOf(
+            "باز کردن برنامه",
+            if (isFavorite) "حذف از منتخب‌ها" else "افزودن به منتخب‌ها",
+            "اطلاعات و مجوزهای برنامه"
+        )
+        AlertDialog.Builder(this).setTitle(app.label).setItems(options) { _, which ->
+            when (which) {
+                0 -> packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+                1 -> {
+                    toggleFavorite(app.packageName)
+                    renderApps()
+                    Toast.makeText(this, if (favorites.contains(app.packageName)) "به منتخب‌ها اضافه شد" else "از منتخب‌ها حذف شد", Toast.LENGTH_SHORT).show()
+                }
+                2 -> try {
+                    startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:${app.packageName}")))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "اطلاعات برنامه در دسترس نیست.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.setNegativeButton("بستن", null).show()
     }
 
     private fun cachedIcon(packageName: String): android.graphics.drawable.Drawable {
@@ -932,12 +1052,12 @@ class MainActivity : Activity() {
 
     private fun appTileBackground(): Drawable {
         val frame = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF9CEBFF.toInt(), 0xFF267CB5.toInt(), 0xFF06162B.toInt())).apply {
+            intArrayOf(0xFFB5F1FF.toInt(), 0xFF2D86B9.toInt(), 0xFF06162B.toInt())).apply {
             cornerRadius = 25f
-            setStroke(2, 0xFF77DFFF.toInt())
+            setStroke(2, 0xFF91E8FF.toInt())
         }
         val glass = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xBB315F88.toInt(), 0xCC102B49.toInt(), 0xF0051428.toInt())).apply {
+            intArrayOf(0xCC477FA8.toInt(), 0xD91B3E5F.toInt(), 0xF0051428.toInt())).apply {
             cornerRadius = 22f
         }
         return android.graphics.drawable.LayerDrawable(arrayOf(frame, glass)).apply {
