@@ -889,14 +889,14 @@ class MainActivity : Activity() {
             gravity = Gravity.RIGHT
             setPadding(px(13), px(12), px(13), px(10))
             addView(TextView(this@MainActivity).apply {
-                text = "NEXUS  /  LIVE SCAN"
+                text = "JOKER CAST  /  FOUR CHARACTERS"
                 textSize = 8f
                 letterSpacing = 0.18f
                 typeface = Typeface.create("sans-serif-bold", Typeface.NORMAL)
                 setTextColor(0xFFFFB8C6.toInt())
             })
             addView(TextView(this@MainActivity).apply {
-                text = "هسته مرکزی آرین"
+                text = "چهار چهره‌ی آرین"
                 textSize = 17f
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
                 setTextColor(Color.WHITE)
@@ -904,13 +904,13 @@ class MainActivity : Activity() {
                 setPadding(0, px(4), 0, 0)
             })
             addView(TextView(this@MainActivity).apply {
-                text = "پایش زنده  •  رابط فرماندهی"
+                text = "چهار شخصیت اختصاصی  •  نسخه جوکر"
                 textSize = 9f
                 setTextColor(0xFFFFD9E1.toInt())
                 setPadding(0, px(2), 0, 0)
             })
             val status = TextView(this@MainActivity).apply {
-                text = "●  CORE ONLINE"
+                text = "●  ALL CHARACTERS ONLINE"
                 textSize = 8f
                 letterSpacing = 0.1f
                 typeface = Typeface.DEFAULT_BOLD
@@ -921,7 +921,7 @@ class MainActivity : Activity() {
         }
         panel.addView(labels, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.RIGHT))
         val footer = TextView(this).apply {
-            text = "SYSTEM MATRIX     •     360°"
+            text = "JOKER FAMILY     •     4 CHARACTERS"
             textSize = 7f
             letterSpacing = 0.13f
             setTextColor(0xFFD9A2B0.toInt())
@@ -1803,14 +1803,14 @@ private class ArianWallpaperDrawable(context: android.content.Context, private v
         canvas.restoreToCount(save)
         paint.shader = null
         paint.color = when (variant) {
-            1 -> 0x7204000A
-            2 -> 0x78030008
-            else -> 0x6804000A
+            1 -> 0x4804000A
+            2 -> 0x50030008
+            else -> 0x3804000A
         }
         canvas.drawRect(b, paint)
         paint.shader = android.graphics.LinearGradient(
             0f, 0f, 0f, b.height().toFloat(),
-            intArrayOf(0x33FF315B, 0x180A0610, 0x88030008.toInt()),
+            intArrayOf(0x22FF315B, 0x100A0610, 0x5C030008.toInt()),
             null, Shader.TileMode.CLAMP
         )
         canvas.drawRect(b, paint)
