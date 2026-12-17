@@ -124,7 +124,7 @@ class MainActivity : Activity() {
     private fun buildUi() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(12, 22, 12, 8)
+            setPadding(10, 14, 10, 7)
             background = ArianWallpaperDrawable(this@MainActivity, 0)
         }
         val scroll = ScrollView(this).apply {
@@ -140,24 +140,40 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(2, 8, 2, 8)
         }
-        header.addView(TextView(this).apply {
-            text = "ARIAN X"; textSize = 27f
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
+        header.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(TextView(this@MainActivity).apply {
+                text = "ARIAN X"; textSize = 30f; letterSpacing = 0.08f
+                typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                setTextColor(silver)
+                setShadowLayer(14f, 0f, 0f, 0xAA39CFFF.toInt())
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "N E X U S   /   SMART INTERFACE"; textSize = 9.5f
+                letterSpacing = 0.17f; setTextColor(cyan)
+            })
         }, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply {
-            text = "آرین"; textSize = 16f
+            text = "آرین  ✦"; textSize = 17f
             typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
+            setPadding(12, 8, 4, 8)
         })
         content.addView(header)
-        content.addView(TextView(this).apply { text = "BLUE / SILVER  •  SMART HOME  /  NEON EDITION"; textSize = 10.5f; letterSpacing = 0.18f; setTextColor(cyan); setPadding(3, 0, 3, 12) })
+        content.addView(TextView(this).apply {
+            text = "BLUE / TITANIUM   •   PERSONAL COMMAND SYSTEM"
+            textSize = 9.5f; letterSpacing = 0.13f; setTextColor(cyan)
+            setPadding(3, 0, 3, 10)
+        })
 
         val clockCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(16, 16, 16, 16); background = premiumCard(); elevation = 18f
+            setPadding(16, 13, 16, 13); background = premiumCard(); elevation = 20f
+            clipToOutline = true
         }
         clockText = TextView(this).apply {
-            text = "--:--"; textSize = 48f; typeface = Typeface.DEFAULT_BOLD
+            text = "--:--"; textSize = 54f; typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
             setTextColor(silver); gravity = Gravity.CENTER
+            setShadowLayer(16f, 0f, 0f, 0xAA36CFFF.toInt())
         }
         persianDateText = TextView(this).apply {
             text = "تاریخ شمسی"; textSize = 13f
@@ -172,9 +188,23 @@ class MainActivity : Activity() {
             setTextColor(Color.LTGRAY); gravity = Gravity.CENTER
             setPadding(0, 3, 0, 0)
         }
-        clockCard.addView(clockText); clockCard.addView(persianDateText)
-        clockCard.addView(gregorianDateText); clockCard.addView(batteryText)
-        content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 2, 0, 14) })
+        clockCard.addView(TextView(this).apply {
+            text = "LOCAL TIME  /  SYSTEM STATUS"
+            textSize = 8.5f; letterSpacing = 0.18f; setTextColor(0xFFB7EFFF.toInt())
+            gravity = Gravity.CENTER
+        })
+        clockCard.addView(clockText)
+        val dateRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            addView(persianDateText)
+            addView(TextView(this@MainActivity).apply {
+                text = "  •  "; textSize = 12f; setTextColor(0xFF6ACDF2.toInt())
+            })
+            addView(gregorianDateText)
+        }
+        clockCard.addView(dateRow)
+        clockCard.addView(batteryText)
+        content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 3, 0, 12) })
 
         // تماس و پیامک فقط در داک پایین باقی می‌مانند؛ ردیف بزرگ وسط صفحه حذف شد.
         val shortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -316,20 +346,39 @@ class MainActivity : Activity() {
             background = ArianWallpaperDrawable(this@MainActivity, 2)
             addView(toolsBody)
         }
-        toolsBody.addView(TextView(this).apply {
-            text = "ARIAN X  /  CONTROL"; textSize = 21f
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(cyan)
-            setPadding(4, 12, 4, 4)
-        })
-        toolsBody.addView(TextView(this).apply {
-            text = "فضای ابزارها"; textSize = 24f
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
-            gravity = Gravity.RIGHT; setPadding(4, 12, 4, 18)
-        })
+        toolsBody.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16, 18, 16, 18)
+            background = dashboardHero()
+            elevation = 18f
+            addView(TextView(this@MainActivity).apply {
+                text = "ARIAN X   /   NEXUS CONTROL"
+                textSize = 10f; letterSpacing = 0.15f; setTextColor(cyan)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "مرکز فرماندهی"; textSize = 27f
+                typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                setTextColor(silver); gravity = Gravity.RIGHT
+                setPadding(0, 10, 0, 4)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "دسترسی سریع به ابزارها و تنظیمات دستگاه"
+                textSize = 12f; setTextColor(0xFFB9D8EA.toInt())
+                gravity = Gravity.RIGHT
+            })
+        }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 6, 0, 16) })
         toolsBody.addView(sectionTitle("اتصال و دسترسی"))
-        val toolGrid = GridLayout(this).apply { columnCount = 2 }
-        listOf("مرکز کنترل", "تنظیمات لانچر", "دوربین", "تقویم", "V2Box", "یادداشت").forEach { label ->
-            val tile = actionButton(label) {
+        val toolGrid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
+        val toolItems = listOf(
+            Triple("⌘", "مرکز کنترل", "شبکه، صدا و نمایشگر"),
+            Triple("⚙", "تنظیمات لانچر", "شخصی‌سازی محیط"),
+            Triple("◉", "دوربین", "ثبت تصویر"),
+            Triple("▦", "تقویم", "برنامه روزانه"),
+            Triple("⌁", "V2Box", "اتصال امن"),
+            Triple("✎", "یادداشت", "یادداشت‌های سریع")
+        )
+        toolItems.forEach { (glyph, label, subtitle) ->
+            val action: () -> Unit = {
                 when (label) {
                     "مرکز کنترل" -> showControlCenter()
                     "تنظیمات لانچر" -> showLauncherSettings()
@@ -339,17 +388,40 @@ class MainActivity : Activity() {
                     else -> openApp("keep")
                 }
             }
-            toolGrid.addView(tile, GridLayout.LayoutParams().apply {
-                width = pageWidth / 2 - 30
-                height = 76
-                setMargins(5, 6, 5, 6)
-            })
+            toolGrid.addView(dashboardTile(glyph, label, subtitle, action),
+                GridLayout.LayoutParams().apply {
+                    width = pageWidth / 2 - 26
+                    height = 112
+                    setMargins(4, 5, 4, 5)
+                })
         }
         toolsBody.addView(toolGrid)
         toolsBody.addView(sectionTitle("وضعیت دستگاه"))
+        toolsBody.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(14, 15, 14, 15)
+            background = glassPanel(20)
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(this@MainActivity).apply {
+                    text = "SYSTEM ONLINE"; textSize = 9f; letterSpacing = 0.12f
+                    setTextColor(cyan)
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = "همه بخش‌ها آماده استفاده هستند"
+                    textSize = 12f; setTextColor(silver); setPadding(0, 5, 0, 0)
+                })
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            TextView(this).apply {
+                text = "●"; textSize = 22f; setTextColor(0xFF65E6C1.toInt())
+                setShadowLayer(12f, 0f, 0f, 0xFF65E6C1.toInt())
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 8, 0, 10) })
         toolsBody.addView(TextView(this).apply {
-            text = "ساعت، تاریخ شمسی و میزان باتری در صفحه خانه نمایش داده می‌شود.\nبرای جابه‌جایی بین فضاها، صفحه را به چپ یا راست بکش."
-            textSize = 14f; setTextColor(Color.LTGRAY); setPadding(8, 12, 8, 20)
+            text = "برای جابه‌جایی میان خانه، برنامه‌ها و ابزارها صفحه را افقی بکش."
+            textSize = 11f; setTextColor(0xFF91B7D0.toInt())
+            gravity = Gravity.CENTER; setPadding(8, 14, 8, 18)
         })
         pageStrip.addView(toolsScroll, LinearLayout.LayoutParams(pageWidth, -1))
         mainPager.addView(pageStrip, FrameLayout.LayoutParams(-2, -1))
@@ -471,20 +543,82 @@ class MainActivity : Activity() {
         if (level >= 0 && scale > 0) batteryText.text = "باتری ${level * 100 / scale}%"
     }
 
-    private fun sectionTitle(value: String) = TextView(this).apply {
-        text = "✦  $value"; textSize = 18f; setTextColor(silver)
-        typeface = Typeface.DEFAULT_BOLD; setPadding(10, 16, 10, 10)
-        background = sectionAccent(); elevation = 5f
+    private fun sectionTitle(value: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(5, 14, 5, 8)
+        addView(View(this@MainActivity).apply {
+            background = GradientDrawable().apply {
+                setColor(cyan); cornerRadius = 4f
+            }
+        }, LinearLayout.LayoutParams(3, 22).apply { setMargins(0, 0, 9, 0) })
+        addView(TextView(this@MainActivity).apply {
+            text = value.uppercase(); textSize = 14f; letterSpacing = 0.04f
+            setTextColor(silver); typeface = Typeface.DEFAULT_BOLD
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(TextView(this@MainActivity).apply {
+            text = "✦"; textSize = 16f; setTextColor(cyan)
+        })
     }
 
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label; textSize = 12.5f; setTextColor(silver); isAllCaps = false
         typeface = Typeface.DEFAULT_BOLD
-        background = raisedSurface(16); setPadding(5, 0, 5, 0)
-        elevation = 10f
+        background = glassButton(16); setPadding(5, 0, 5, 0)
+        elevation = 8f
         stateListAnimator = null
-        layoutParams = LinearLayout.LayoutParams(0, 52, 1f).apply { setMargins(3, 5, 3, 6) }
+        layoutParams = LinearLayout.LayoutParams(0, 48, 1f).apply { setMargins(3, 4, 3, 5) }
         setOnClickListener { action() }
+    }
+
+    private fun dashboardTile(glyph: String, label: String, subtitle: String, action: () -> Unit): View {
+        val tile = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(12, 10, 12, 10)
+            background = glassPanel(18)
+            elevation = 10f
+            isClickable = true
+            isFocusable = true
+        }
+        tile.addView(TextView(this).apply {
+            text = glyph; textSize = 24f; setTextColor(cyan)
+            setShadowLayer(10f, 0f, 0f, 0x8838CFFF.toInt())
+        })
+        tile.addView(TextView(this).apply {
+            text = label; textSize = 13f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(silver); setPadding(0, 3, 0, 2)
+        })
+        tile.addView(TextView(this).apply {
+            text = subtitle; textSize = 9.5f; setTextColor(0xFF9ABCD2.toInt())
+            maxLines = 1
+        })
+        tile.setOnClickListener { action() }
+        return tile
+    }
+
+    private fun glassButton(radius: Int) = GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(0xCC6CAFD3.toInt(), 0xCC1B4D72.toInt(), 0xF0061B31.toInt())
+    ).apply {
+        cornerRadius = radius.toFloat()
+        setStroke(1, 0xFF83E4FF.toInt())
+    }
+
+    private fun glassPanel(radius: Int) = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(0xDD285A80.toInt(), 0xEE102C49.toInt(), 0xF006172B.toInt())
+    ).apply {
+        cornerRadius = radius.toFloat()
+        setStroke(1, 0x9979DFFF.toInt())
+    }
+
+    private fun dashboardHero() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(0xFF397EAA.toInt(), 0xFF123957.toInt(), 0xFF06162B.toInt())
+    ).apply {
+        cornerRadius = 26f
+        setStroke(2, 0xFF7DE6FF.toInt())
     }
 
     private fun renderApps() {
@@ -530,8 +664,8 @@ class MainActivity : Activity() {
         if (compact) {
             items.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 178, 1f).apply { setMargins(5, 6, 5, 6) }) }
-                repeat(2 - pair.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 178, 1f)) }
+                pair.forEach { app -> row.addView(appGridTile(app, true), LinearLayout.LayoutParams(0, 104, 1f).apply { setMargins(4, 5, 4, 5) }) }
+                repeat(2 - pair.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 104, 1f)) }
                 container.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             return
@@ -546,11 +680,11 @@ class MainActivity : Activity() {
             pageItems.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { app ->
-                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 178, 1f).apply {
-                        setMargins(5, 5, 5, 5)
+                    row.addView(appGridTile(app, false), LinearLayout.LayoutParams(0, 112, 1f).apply {
+                        setMargins(4, 4, 4, 4)
                     })
                 }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 178, 1f))
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 112, 1f))
                 page.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             container.addView(page, LinearLayout.LayoutParams(pageWidth, -2))
@@ -579,38 +713,43 @@ class MainActivity : Activity() {
 
     private fun appGridTile(app: AppEntry, compact: Boolean): View {
         val tile = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(7, 9, 7, 9)
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(10, 8, 9, 8)
             background = appTileBackground()
-            elevation = 17f
+            elevation = 13f
             clipToOutline = true
             isClickable = true
             isFocusable = true
         }
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        top.addView(ImageView(this).apply {
+        tile.addView(ImageView(this).apply {
             setImageDrawable(cachedIcon(app.packageName))
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setPadding(5, 5, 5, 5)
-            elevation = 8f
-        }, LinearLayout.LayoutParams(132, 132))
-        top.addView(TextView(this).apply {
-            text = if (favorites.contains(app.packageName)) "★" else "☆"
-            textSize = 20f; setTextColor(cyan); gravity = Gravity.CENTER
-            setPadding(8, 0, 0, 0)
-            setOnClickListener { toggleFavorite(app.packageName); renderApps() }
-        })
-        tile.addView(top, LinearLayout.LayoutParams(-1, 0, 1f))
+            setPadding(2, 2, 2, 2)
+            elevation = 5f
+        }, LinearLayout.LayoutParams(if (compact) 58 else 62, if (compact) 58 else 62))
+        tile.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(TextView(this@MainActivity).apply {
+                text = app.label; textSize = if (compact) 11.5f else 12.5f
+                setTextColor(silver); typeface = Typeface.DEFAULT_BOLD
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = if (favorites.contains(app.packageName)) "FAVORITE" else "APP"
+                textSize = 7.5f; letterSpacing = 0.13f
+                setTextColor(0xFF75D9F7.toInt())
+                setPadding(0, 3, 0, 0)
+            })
+        }, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(9, 0, 2, 0) })
         tile.addView(TextView(this).apply {
-            text = app.label; textSize = if (compact) 11.5f else 13.5f
-            setTextColor(silver); gravity = Gravity.CENTER; maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setPadding(2, 2, 2, 0)
-        }, LinearLayout.LayoutParams(-1, 0, 1f))
+            text = if (favorites.contains(app.packageName)) "★" else "☆"
+            textSize = 19f; setTextColor(cyan); gravity = Gravity.CENTER
+            setPadding(3, 0, 0, 0)
+            setOnClickListener { toggleFavorite(app.packageName); renderApps() }
+        }, LinearLayout.LayoutParams(24, -1))
         tile.setOnClickListener {
             packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
         }
