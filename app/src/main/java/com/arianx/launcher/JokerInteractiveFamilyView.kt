@@ -82,7 +82,7 @@ class JokerInteractiveFamilyView(context: Context) : View(context) {
         // Back control with a generous touch target.
         val back = RectF(dp(18f), dp(20f), dp(116f), dp(66f))
         p.shader = LinearGradient(back.left, back.top, back.right, back.bottom,
-            intArrayOf(0xFF3A1A2B.toInt(), 0xFF170D18.toInt()), Shader.TileMode.CLAMP)
+            intArrayOf(0xFF3A1A2B.toInt(), 0xFF170D18.toInt()), null, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(back, dp(22f), dp(22f), p)
         p.shader = null
         p.style = Paint.Style.STROKE
