@@ -726,6 +726,41 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Shared lightweight titanium-glass material; gradients and strokes only. */
+    private fun premiumGlass(radius: Float, variant: Int = 0): Drawable {
+        val palette = when (variant) {
+            1 -> intArrayOf(0xFFE7FBFF.toInt(), 0xFF4A9BC4.toInt(), 0xFF07182D.toInt())
+            2 -> intArrayOf(0xFFBDEEFF.toInt(), 0xFF398EB8.toInt(), 0xFF06172C.toInt())
+            3 -> intArrayOf(0xFFD8F8FF.toInt(), 0xFF397FA8.toInt(), 0xFF071A31.toInt())
+            4 -> intArrayOf(0xFF4B86A8.toInt(), 0xFF173B5A.toInt(), 0xFF07172B.toInt())
+            5 -> intArrayOf(0xFFE5FAFF.toInt(), 0xFF3D8CB7.toInt(), 0xFF06172B.toInt())
+            6 -> intArrayOf(0xFFC5F2FF.toInt(), 0xFF2878A8.toInt(), 0xFF041426.toInt())
+            else -> intArrayOf(0xFF9CDCF3.toInt(), 0xFF245A7D.toInt(), 0xFF06172B.toInt())
+        }
+        val outer = GradientDrawable(GradientDrawable.Orientation.TL_BR, palette).apply {
+            cornerRadius = radius
+            setStroke(2, 0xFF8FE8FF.toInt())
+        }
+        val inner = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xE95A9FC4.toInt(), 0xD9235276.toInt(), 0xF006172D.toInt())).apply {
+            cornerRadius = (radius - 3f).coerceAtLeast(4f)
+            setStroke(1, 0x667CE6FF)
+        }
+        val sheen = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x557CEBFF, 0x1A55CFFF, 0x00000000)).apply {
+            cornerRadius = (radius - 5f).coerceAtLeast(3f)
+        }
+        val lowerEdge = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+            intArrayOf(0x5538CFFF, 0x0038CFFF)).apply {
+            cornerRadius = (radius - 5f).coerceAtLeast(3f)
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(outer, inner, sheen, lowerEdge)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 5, 5, 5, 5)
+            setLayerInset(3, 6, 6, 6, 6)
+        }
+    }
+
     private fun premiumTileSurface(): Drawable = premiumGlass(25f, 3)
 
     private fun glassButton(radius: Int): Drawable {
