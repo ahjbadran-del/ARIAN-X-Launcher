@@ -1,4 +1,6 @@
-# ARIAN X Launcher
+# ARIAN X Launcher — Version 3.0.0
+
+نسخه اصلی نسل سوم لانچر ARIAN X.
 
 لانچر اندرویدی اختصاصی آرین؛ نسخه آغازین برای گوشی‌های اندرویدی از جمله Redmi Note 12 4G و HyperOS.
 
