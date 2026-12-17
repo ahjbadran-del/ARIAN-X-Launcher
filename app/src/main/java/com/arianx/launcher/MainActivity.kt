@@ -132,123 +132,293 @@ class MainActivity : Activity() {
     }
 
     private fun buildUi() {
+        val density = resources.displayMetrics.density
+        fun dp(value: Int): Int = (value * density).toInt()
+
+        window.statusBarColor = Color.rgb(3, 12, 25)
+        window.navigationBarColor = Color.rgb(3, 12, 25)
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(10, 14, 10, 7)
+            setPadding(dp(7), dp(8), dp(7), dp(5))
             background = ArianWallpaperDrawable(this@MainActivity, 0)
         }
-        val scroll = ScrollView(this).apply {
+
+        val mainPager = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
             isFillViewport = true
             isSmoothScrollingEnabled = true
             overScrollMode = View.OVER_SCROLL_NEVER
-            background = ArianWallpaperDrawable(this@MainActivity, 0)
+            setOnTouchListener { _, event ->
+                if (event.action == android.view.MotionEvent.ACTION_UP ||
+                    event.action == android.view.MotionEvent.ACTION_CANCEL) {
+                    post {
+                        val pageWidth = width.coerceAtLeast(1)
+                        val page = ((scrollX + pageWidth / 2f) / pageWidth).toInt().coerceIn(0, 2)
+                        smoothScrollTo(page * pageWidth, 0)
+                    }
+                }
+                false
+            }
         }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val pageStrip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
 
-        val header = LinearLayout(this).apply {
+        // PAGE 1 — CINEMATIC HOME
+        val homeBody = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), dp(8), dp(10), dp(14))
+        }
+        val homeScroll = ScrollView(this).apply {
+            isFillViewport = true
+            isSmoothScrollingEnabled = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(homeBody)
+        }
+
+        val brandHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(2, 8, 2, 8)
+            setPadding(dp(4), dp(5), dp(4), dp(10))
         }
-        header.addView(LinearLayout(this).apply {
+        brandHeader.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(this@MainActivity).apply {
-                text = "ARIAN X"; textSize = 30f; letterSpacing = 0.08f
+                text = "ARIAN X"
+                textSize = 31f
+                letterSpacing = 0.06f
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
                 setTextColor(silver)
-                setShadowLayer(14f, 0f, 0f, 0xAA39CFFF.toInt())
+                setShadowLayer(18f, 0f, dp(2).toFloat(), 0xFF20BFFF.toInt())
             })
             addView(TextView(this@MainActivity).apply {
-                text = "N E X U S   /   SMART INTERFACE"; textSize = 9.5f
-                letterSpacing = 0.17f; setTextColor(cyan)
+                text = "N E X U S   /   SMART HOME"
+                textSize = 9f
+                letterSpacing = 0.16f
+                setTextColor(cyan)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "BLUE  /  SILVER  •  PERSONAL COMMAND SYSTEM"
+                textSize = 8f
+                letterSpacing = 0.08f
+                setTextColor(0xFF9FC7DD.toInt())
+                setPadding(0, dp(3), 0, 0)
             })
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(TextView(this).apply {
-            text = "آرین  ✦"; textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
-            setPadding(12, 8, 4, 8)
+        brandHeader.addView(TextView(this).apply {
+            text = "✦  آرین"
+            textSize = 17f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(silver)
+            setShadowLayer(10f, 0f, 0f, 0xFF28C8FF.toInt())
+            setPadding(dp(8), dp(8), dp(3), dp(8))
         })
-        content.addView(header)
-        content.addView(TextView(this).apply {
-            text = "BLUE / TITANIUM   •   PERSONAL COMMAND SYSTEM"
-            textSize = 9.5f; letterSpacing = 0.13f; setTextColor(cyan)
-            setPadding(3, 0, 3, 10)
-        })
+        homeBody.addView(brandHeader)
 
-        val clockCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(16, 13, 16, 13); background = premiumCard(); elevation = 8f
+        // Wide command hero: clock and battery are now one composed instrument panel.
+        val hero = FrameLayout(this).apply {
+            background = premiumGlass(32f, 1)
+            elevation = dp(15).toFloat()
             clipToOutline = true
+            setPadding(dp(13), dp(12), dp(13), dp(12))
         }
+        val heroContent = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val clockColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        clockColumn.addView(TextView(this).apply {
+            text = "LOCAL TIME  /  SYSTEM STATUS"
+            textSize = 8f
+            letterSpacing = 0.16f
+            setTextColor(0xFFBDEEFF.toInt())
+        })
         clockText = TextView(this).apply {
-            text = "--:--"; textSize = 54f; typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
-            setTextColor(silver); gravity = Gravity.CENTER
-            setShadowLayer(16f, 0f, 0f, 0xAA36CFFF.toInt())
+            text = "--:--"
+            textSize = 55f
+            typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+            setTextColor(Color.WHITE)
+            setShadowLayer(18f, 0f, dp(2).toFloat(), 0xFF29BFFF.toInt())
+            setPadding(0, dp(2), 0, 0)
         }
+        clockColumn.addView(clockText)
         persianDateText = TextView(this).apply {
-            text = "تاریخ شمسی"; textSize = 13f
-            setTextColor(cyan); gravity = Gravity.CENTER
+            text = "تاریخ شمسی"
+            textSize = 11f
+            setTextColor(0xFFBDEEFF.toInt())
+            maxLines = 1
         }
         gregorianDateText = TextView(this).apply {
-            text = "Gregorian"; textSize = 10f
-            setTextColor(Color.LTGRAY); gravity = Gravity.CENTER
+            text = "Gregorian date"
+            textSize = 9f
+            setTextColor(0xFFD4E3ED.toInt())
+            maxLines = 1
         }
-        batteryText = TextView(this).apply {
-            text = "باتری --%"; textSize = 10f
-            setTextColor(Color.LTGRAY); gravity = Gravity.CENTER
-            setPadding(0, 3, 0, 0)
-        }
-        clockCard.addView(TextView(this).apply {
-            text = "LOCAL TIME  /  SYSTEM STATUS"
-            textSize = 8.5f; letterSpacing = 0.18f; setTextColor(0xFFB7EFFF.toInt())
-            gravity = Gravity.CENTER
-        })
-        clockCard.addView(clockText)
-        val dateRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+        val dateLine = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             addView(persianDateText)
             addView(TextView(this@MainActivity).apply {
-                text = "  •  "; textSize = 12f; setTextColor(0xFF6ACDF2.toInt())
+                text = "   •   "
+                textSize = 10f
+                setTextColor(cyan)
             })
             addView(gregorianDateText)
         }
-        clockCard.addView(dateRow)
-        clockCard.addView(batteryText)
-        content.addView(clockCard, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 3, 0, 12) })
+        clockColumn.addView(dateLine)
+        heroContent.addView(clockColumn, LinearLayout.LayoutParams(0, -2, 1f))
 
-        // تماس و پیامک فقط در داک پایین باقی می‌مانند؛ ردیف بزرگ وسط صفحه حذف شد.
-        val shortcuts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        shortcuts.addView(actionButton("دوربین") { launchAction("android.media.action.IMAGE_CAPTURE") })
-        shortcuts.addView(actionButton("تقویم") { openApp("calendar") })
-        shortcuts.addView(actionButton("V2Box") { openApp("v2box") })
-        shortcuts.addView(actionButton("یادداشت") { openApp("keep") })
-        content.addView(shortcuts)
-        val utilities = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        utilities.addView(actionButton("مرکز کنترل") { showControlCenter() })
-        utilities.addView(actionButton("تنظیمات لانچر") { showLauncherSettings() })
-        content.addView(utilities)
-        content.addView(buildTelemetryRow(), LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(0, 5, 0, 4)
+        val batteryInstrument = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = premiumGlass(100f, 6)
+            setPadding(dp(10), dp(12), dp(10), dp(12))
+        }
+        batteryInstrument.addView(TextView(this).apply {
+            text = "ϟ"
+            textSize = 29f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(0xFF8AF1FF.toInt())
+            setShadowLayer(15f, 0f, 0f, 0xFF19C8FF.toInt())
+        })
+        batteryText = TextView(this).apply {
+            text = "--%"
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+        }
+        batteryInstrument.addView(batteryText)
+        batteryInstrument.addView(TextView(this).apply {
+            text = "POWER"
+            textSize = 7f
+            letterSpacing = 0.14f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFBDEEFF.toInt())
+        })
+        heroContent.addView(batteryInstrument, LinearLayout.LayoutParams(dp(96), dp(126)).apply {
+            setMargins(dp(8), 0, 0, 0)
+        })
+        hero.addView(heroContent, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        homeBody.addView(hero, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, dp(3), 0, dp(11))
         })
 
-        content.addView(sectionTitle("منتخب‌ها"))
-        favoritesList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(favoritesList)
+        // Fast launch rail — compact, horizontal and visually separate from the main grid.
+        val quickRail = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        val quickActions = listOf(
+            "☎  تماس" to { try { startActivity(Intent(Intent.ACTION_DIAL)) } catch (_: Exception) {} },
+            "✉  پیامک" to { try { startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) } catch (_: Exception) {} },
+            "▣  دوربین" to { launchAction("android.media.action.IMAGE_CAPTURE") },
+            "V₂  V2Box" to { openApp("v2box") }
+        )
+        quickActions.forEach { (label, action) ->
+            quickRail.addView(actionButton(label, action), LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                setMargins(dp(3), dp(2), dp(3), dp(3))
+            })
+        }
+        homeBody.addView(quickRail)
 
-        drawerToggle = actionButton("نمایش همه برنامه‌ها  ▾") {
+        val settingsRail = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        settingsRail.addView(actionButton("مرکز کنترل") { showControlCenter() },
+            LinearLayout.LayoutParams(0, dp(47), 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(3)) })
+        settingsRail.addView(actionButton("تنظیمات لانچر") { showLauncherSettings() },
+            LinearLayout.LayoutParams(0, dp(47), 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(3)) })
+        homeBody.addView(settingsRail)
+
+        // System telemetry remains live, but sits in a low-profile instrument strip.
+        homeBody.addView(buildTelemetryRow(), LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, dp(4), 0, dp(5))
+        })
+
+        val favoriteHeading = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(9), dp(4), dp(4))
+            addView(TextView(this@MainActivity).apply {
+                text = "برنامه‌های منتخب"
+                textSize = 15f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                setShadowLayer(8f, 0f, 0f, 0xAA20BFFF.toInt())
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(TextView(this@MainActivity).apply {
+                text = "FAVORITES  /  01"
+                textSize = 8f
+                letterSpacing = 0.12f
+                setTextColor(cyan)
+            })
+        }
+        homeBody.addView(favoriteHeading)
+        favoritesList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(2), 0, dp(4))
+        }
+        homeBody.addView(favoritesList)
+        homeBody.addView(TextView(this).apply {
+            text = "به چپ بکش  ←  برنامه‌ها  •  مرکز فرماندهی"
+            textSize = 9f
+            gravity = Gravity.CENTER
+            setTextColor(0xFF9BC8DF.toInt())
+            setPadding(0, dp(7), 0, dp(7))
+        })
+        pageStrip.addView(homeScroll, LinearLayout.LayoutParams(dp(360), -1))
+
+        // PAGE 2 — DEDICATED APP LIBRARY
+        val appsBody = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(13), dp(12), dp(12))
+        }
+        appsBody.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(3), dp(6), dp(3), dp(10))
+            addView(TextView(this@MainActivity).apply {
+                text = "ARIAN X  /  LIBRARY"
+                textSize = 19f
+                letterSpacing = 0.06f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(cyan)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "کتابخانه برنامه‌ها"
+                textSize = 25f
+                typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                setTextColor(Color.WHITE)
+                gravity = Gravity.RIGHT
+                setPadding(0, dp(4), 0, 0)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "جست‌وجو، دسته‌بندی و دسترسی سریع"
+                textSize = 10f
+                setTextColor(0xFF9FC7DD.toInt())
+                gravity = Gravity.RIGHT
+            })
+        })
+        drawerToggle = actionButton("فهرست برنامه‌ها  ▾") {
             drawerOpen = !drawerOpen
             updateDrawerVisibility()
         }
-        // دکمه فهرست در صفحه مستقل برنامه‌ها نمایش داده می‌شود.
-
         drawer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         searchBox = EditText(this).apply {
             hint = "جست‌وجوی برنامه..."
             setHintTextColor(Color.rgb(145, 164, 183))
-            setTextColor(silver); textSize = 14f; setSingleLine(true)
-            setPadding(14, 2, 14, 2); background = rounded(panel, 14)
+            setTextColor(silver)
+            textSize = 14f
+            setSingleLine(true)
+            setPadding(dp(14), dp(2), dp(14), dp(2))
+            background = premiumGlass(17f, 4)
         }
-        drawer.addView(searchBox, LinearLayout.LayoutParams(-1, 44).apply { setMargins(0, 6, 0, 8) })
+        drawer.addView(searchBox, LinearLayout.LayoutParams(-1, dp(46)).apply {
+            setMargins(0, dp(5), 0, dp(8))
+        })
         searchBox.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -260,9 +430,9 @@ class MainActivity : Activity() {
             override fun afterTextChanged(s: Editable?) {}
         })
         categoryBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("همه", "گیم", "ابزار", "رسانه").forEach { c ->
-            categoryBar.addView(categoryChip(c), LinearLayout.LayoutParams(0, 44, 1f).apply {
-                setMargins(3, 3, 3, 5)
+        listOf("همه", "گیم", "ابزار", "رسانه").forEach { category ->
+            categoryBar.addView(categoryChip(category), LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+                setMargins(dp(2), dp(2), dp(2), dp(5))
             })
         }
         drawer.addView(categoryBar)
@@ -290,99 +460,65 @@ class MainActivity : Activity() {
         drawer.addView(appPager, LinearLayout.LayoutParams(-1, -2))
         pageIndicator = TextView(this).apply {
             text = "صفحه ۱"
-            textSize = 11f
+            textSize = 10f
             gravity = Gravity.CENTER
             setTextColor(cyan)
-            setPadding(0, 4, 0, 6)
+            setPadding(0, dp(5), 0, dp(6))
         }
         drawer.addView(pageIndicator)
-        moreAppsButton = actionButton("نمایش برنامه‌های بیشتر") { visibleAppCount += 32; renderApps() }
-        drawer.addView(moreAppsButton, LinearLayout.LayoutParams(-1, 42))
-        scroll.addView(content)
-
-        // Main horizontal pages: the original launcher and a visually distinct tools dashboard.
-        val mainPager = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            isFillViewport = true
-            isSmoothScrollingEnabled = true
-            overScrollMode = View.OVER_SCROLL_NEVER
-            // هر حرکت افقی در پایان روی یک صفحه کامل می‌ایستد؛ نیم‌صفحه دیده نمی‌شود.
-            setOnTouchListener { view, event ->
-                if (event.action == android.view.MotionEvent.ACTION_UP ||
-                    event.action == android.view.MotionEvent.ACTION_CANCEL) {
-                    post {
-                        val pageWidth = width.coerceAtLeast(1)
-                        val page = ((scrollX + pageWidth / 2f) / pageWidth).toInt().coerceIn(0, 2)
-                        smoothScrollTo(page * pageWidth, 0)
-                    }
-                }
-                false
-            }
+        moreAppsButton = actionButton("بارگذاری برنامه‌های بیشتر  +")
+        moreAppsButton.setOnClickListener {
+            visibleAppCount += 32
+            renderApps()
         }
-        val pageStrip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val pageWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 24
-        pageStrip.addView(scroll, LinearLayout.LayoutParams(pageWidth, -1))
-
-        val appsBody = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(12, 18, 12, 12)
-            background = null
-        }
-        appsBody.addView(TextView(this).apply {
-            text = "ARIAN X  /  APPS"; textSize = 21f
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(cyan)
-            setPadding(4, 12, 4, 10)
+        drawer.addView(moreAppsButton, LinearLayout.LayoutParams(-1, dp(43)))
+        appsBody.addView(drawerToggle, LinearLayout.LayoutParams(-1, dp(45)).apply {
+            setMargins(0, dp(2), 0, dp(6))
         })
-        appsBody.addView(TextView(this).apply {
-            text = "برنامه‌های من"; textSize = 23f
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(silver)
-            gravity = Gravity.RIGHT; setPadding(4, 4, 4, 12)
-        })
-        appsBody.addView(drawerToggle, LinearLayout.LayoutParams(-1, 44).apply { setMargins(0, 2, 0, 6) })
         appsBody.addView(drawer, LinearLayout.LayoutParams(-1, -2))
         val appsScroll = ScrollView(this).apply {
             isFillViewport = true
             isSmoothScrollingEnabled = true
             overScrollMode = View.OVER_SCROLL_NEVER
-            background = ArianWallpaperDrawable(this@MainActivity, 1)
             addView(appsBody)
         }
-        pageStrip.addView(appsScroll, LinearLayout.LayoutParams(pageWidth, -1))
+        pageStrip.addView(appsScroll, LinearLayout.LayoutParams(dp(360), -1))
 
+        // PAGE 3 — COMMAND DECK, rebuilt as a separate visual experience.
         val toolsBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(12, 16, 12, 16)
-            background = null
+            setPadding(dp(12), dp(13), dp(12), dp(16))
         }
-        val toolsScroll = ScrollView(this).apply {
-            isFillViewport = true
-            isSmoothScrollingEnabled = true
-            overScrollMode = View.OVER_SCROLL_NEVER
-            background = ArianWallpaperDrawable(this@MainActivity, 2)
-            addView(toolsBody)
-        }
-        toolsBody.addView(LinearLayout(this).apply {
+        val toolsHero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(16, 18, 16, 18)
-            background = dashboardHero()
-            elevation = 18f
+            setPadding(dp(18), dp(17), dp(18), dp(17))
+            background = premiumGlass(30f, 5)
+            elevation = dp(13).toFloat()
             addView(TextView(this@MainActivity).apply {
-                text = "ARIAN X   /   NEXUS CONTROL"
-                textSize = 10f; letterSpacing = 0.15f; setTextColor(cyan)
+                text = "NEXUS  /  COMMAND DECK     03"
+                textSize = 9f
+                letterSpacing = 0.13f
+                setTextColor(cyan)
             })
             addView(TextView(this@MainActivity).apply {
-                text = "مرکز فرماندهی"; textSize = 27f
+                text = "مرکز فرماندهی"
+                textSize = 29f
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
-                setTextColor(silver); gravity = Gravity.RIGHT
-                setPadding(0, 10, 0, 4)
+                setTextColor(Color.WHITE)
+                gravity = Gravity.RIGHT
+                setPadding(0, dp(7), 0, dp(3))
             })
             addView(TextView(this@MainActivity).apply {
-                text = "دسترسی سریع به ابزارها و تنظیمات دستگاه"
-                textSize = 12f; setTextColor(0xFFB9D8EA.toInt())
+                text = "کنترل و دسترسی یکپارچه به ابزارهای گوشی"
+                textSize = 11f
+                setTextColor(0xFFB8D9EA.toInt())
                 gravity = Gravity.RIGHT
             })
-        }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 6, 0, 16) })
-        toolsBody.addView(sectionTitle("اتصال و دسترسی"))
+        }
+        toolsBody.addView(toolsHero, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, dp(2), 0, dp(13))
+        })
+        toolsBody.addView(sectionTitle("ابزارهای سریع"))
         val toolGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val toolItems = listOf(
             Triple("control", "مرکز کنترل", "شبکه، صدا و نمایشگر"),
@@ -406,54 +542,70 @@ class MainActivity : Activity() {
                     }
                 }
                 toolRow.addView(dashboardTile(glyph, label, subtitle, action),
-                    LinearLayout.LayoutParams(0, 244, 1f).apply {
-                        setMargins(6, 6, 6, 6)
+                    LinearLayout.LayoutParams(0, dp(176), 1f).apply {
+                        setMargins(dp(5), dp(5), dp(5), dp(5))
                     })
             }
-            if (pair.size == 1) toolRow.addView(View(this),
-                LinearLayout.LayoutParams(0, 220, 1f).apply { setMargins(6, 6, 6, 6) })
             toolGrid.addView(toolRow, LinearLayout.LayoutParams(-1, -2))
         }
         toolsBody.addView(toolGrid)
-        toolsBody.addView(sectionTitle("وضعیت دستگاه"))
-        toolsBody.addView(LinearLayout(this).apply {
+        toolsBody.addView(sectionTitle("وضعیت سیستم"))
+        val systemStatus = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(14, 15, 14, 15)
-            background = glassPanel(20)
+            setPadding(dp(15), dp(14), dp(15), dp(14))
+            background = premiumGlass(20f, 4)
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(TextView(this@MainActivity).apply {
-                    text = "SYSTEM ONLINE"; textSize = 9f; letterSpacing = 0.12f
+                    text = "SYSTEM ONLINE"
+                    textSize = 9f
+                    letterSpacing = 0.14f
                     setTextColor(cyan)
                 })
                 addView(TextView(this@MainActivity).apply {
                     text = "همه بخش‌ها آماده استفاده هستند"
-                    textSize = 12f; setTextColor(silver); setPadding(0, 5, 0, 0)
+                    textSize = 12f
+                    setTextColor(silver)
+                    setPadding(0, dp(5), 0, 0)
                 })
             }, LinearLayout.LayoutParams(0, -2, 1f))
             TextView(this@MainActivity).apply {
-                text = "●"; textSize = 22f; setTextColor(0xFF65E6C1.toInt())
+                text = "●"
+                textSize = 22f
+                setTextColor(0xFF65E6C1.toInt())
                 setShadowLayer(12f, 0f, 0f, 0xFF65E6C1.toInt())
             }
-        }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 8, 0, 10) })
-        toolsBody.addView(TextView(this).apply {
-            text = "NEXUS NAVIGATION  •  خانه / برنامه‌ها / ابزارها"
-            textSize = 9f; letterSpacing = 0.08f
-            setTextColor(0xFF91B7D0.toInt())
-            gravity = Gravity.CENTER; setPadding(8, 16, 8, 18)
+        }
+        toolsBody.addView(systemStatus, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, dp(9), 0, dp(10))
         })
-        pageStrip.addView(toolsScroll, LinearLayout.LayoutParams(pageWidth, -1))
+        toolsBody.addView(TextView(this).apply {
+            text = "ARIAN X  •  BLUE / SILVER  •  VERSION 3.0"
+            textSize = 8f
+            letterSpacing = 0.12f
+            gravity = Gravity.CENTER
+            setTextColor(0xFF8FB6CD.toInt())
+            setPadding(0, dp(9), 0, dp(10))
+        })
+        val toolsScroll = ScrollView(this).apply {
+            isFillViewport = true
+            isSmoothScrollingEnabled = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(toolsBody)
+        }
+        pageStrip.addView(toolsScroll, LinearLayout.LayoutParams(dp(360), -1))
+
         mainPager.addView(pageStrip, FrameLayout.LayoutParams(-2, -1))
         root.addView(mainPager, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        // Dock ثابت در پایین؛ به عنوان فرزند root در تمام صفحات باقی می‌ماند.
+        // Floating titanium dock — compact enough to leave the wallpaper visible.
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(7, 8, 7, 8)
+            setPadding(dp(6), dp(6), dp(6), dp(6))
             background = premiumDock()
-            elevation = 22f
+            elevation = dp(18).toFloat()
             clipToOutline = true
         }
         val dialIntent = Intent(Intent.ACTION_DIAL)
@@ -463,8 +615,8 @@ class MainActivity : Activity() {
         val cameraIntent = Intent("android.media.action.IMAGE_CAPTURE")
         val v2boxPackage = apps.firstOrNull {
             it.packageName.contains("v2ray", true) ||
-            it.packageName.contains("v2box", true) ||
-            it.label.contains("V2Box", true)
+                it.packageName.contains("v2box", true) ||
+                it.label.contains("V2Box", true)
         }?.packageName
         val v2boxIntent = v2boxPackage?.let { packageManager.getLaunchIntentForPackage(it) }
         listOf(
@@ -475,32 +627,44 @@ class MainActivity : Activity() {
             Triple("V2Box", v2boxIntent, v2boxPackage)
         ).forEach { (label, intent, pkg) ->
             dock.addView(dockButton(label, intent, pkg),
-                LinearLayout.LayoutParams(0, 116, 1f).apply { setMargins(4, 0, 4, 0) })
+                LinearLayout.LayoutParams(0, dp(68), 1f).apply {
+                    setMargins(dp(3), 0, dp(3), 0)
+                })
         }
-        root.addView(dock, LinearLayout.LayoutParams(-1, 120).apply { setMargins(0, 5, 0, 4) })
+        root.addView(dock, LinearLayout.LayoutParams(-1, dp(80)).apply {
+            setMargins(0, dp(5), 0, dp(2))
+        })
 
         val mainPageLabel = TextView(this).apply {
-            text = "خانه  •  صفحه ۱ از ۳"; textSize = 11f
-            gravity = Gravity.CENTER; setTextColor(cyan); setPadding(0, 6, 0, 4)
+            text = "خانه  •  صفحه ۱ از ۳"
+            textSize = 9f
+            gravity = Gravity.CENTER
+            setTextColor(cyan)
+            setPadding(0, dp(5), 0, dp(2))
         }
         mainPager.setOnScrollChangeListener { _, x, _, _, _ ->
             val page = (x / mainPager.width.coerceAtLeast(1)).coerceIn(0, 2)
             mainPageLabel.text = when (page) {
                 0 -> "خانه  •  صفحه ۱ از ۳"
                 1 -> "برنامه‌ها  •  صفحه ۲ از ۳"
-                else -> "ابزارها  •  صفحه ۳ از ۳"
+                else -> "فرماندهی  •  صفحه ۳ از ۳"
             }
         }
         root.addView(mainPageLabel)
         root.addView(TextView(this).apply {
-            text = "ARIAN X"; gravity = Gravity.CENTER
-            setTextColor(Color.GRAY); textSize = 9f; setPadding(0, 4, 0, 0)
+            text = "ARIAN X"
+            gravity = Gravity.CENTER
+            setTextColor(0xFF819AAF.toInt())
+            textSize = 8f
+            letterSpacing = 0.18f
+            setPadding(0, dp(2), 0, 0)
         })
         setContentView(root)
+
         mainPager.post {
             val actualWidth = mainPager.width
-            for (i in 0 until pageStrip.childCount) {
-                val child = pageStrip.getChildAt(i)
+            for (index in 0 until pageStrip.childCount) {
+                val child = pageStrip.getChildAt(index)
                 child.layoutParams = child.layoutParams.apply { width = actualWidth }
             }
             pageStrip.requestLayout()
@@ -508,6 +672,8 @@ class MainActivity : Activity() {
         }
         updateDrawerVisibility()
         renderApps()
+        updateBattery()
+        refreshSystemTelemetry()
     }
 
     private fun showLauncherSettings() {
